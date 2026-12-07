@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة التحكم — أناقة جزائرية</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; }
+  body { background:#f4f6f9; color:#333; padding-bottom:50px; }
+  
+  /* شريط التنقل */
+  .navbar {
+    background:#5b2c6f; color:#fff; padding:15px 20px; display:flex;
+    justify-content:space-between; align-items:center; box-shadow:0 2px 10px rgba(0,0,0,0.1);
+  }
+  .navbar h1 { font-size:18px; }
+  .logout-btn {
+    background:#e74c3c; color:#fff; border:none; padding:8px 15px;
+    border-radius:6px; cursor:pointer; font-weight:bold;
+  }
+
+  /* التبويبات */
+  .tabs { display:flex; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,0.05); margin-bottom:20px; }
+  .tab {
+    flex:1; text-align:center; padding:15px; cursor:pointer; font-weight:bold;
+    color:#777; border-bottom:3px solid transparent; transition:all 0.3s;
+  }
+  .tab.active { color:#8e44ad; border-bottom-color:#8e44ad; background:#f9f4fb; }
+
+  /* الحاويات */
+  .container { max-width:900px; margin:0 auto; padding:0 15px; }
+  .section { display:none; }
+  .section.active { display:block; }
+  .card {
+    background:#fff; border-radius:12px; padding:20px; margin-bottom:20px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.05);
+  }
+  .card h2 { font-size:18px; color:#5b2c6f; margin-bottom:15px; border-bottom:2px solid #f0f0f0; padding-bottom:10px; }
+
+  /* الحقول */
+  input, textarea, select {
+    width:100%; padding:12px; border:1px solid #ddd; border-radius:8px;
+    margin-bottom:12px; font-size:14px; font-family:inherit;
+  }
+  textarea { resize:vertical; min-height:80px; }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  button.btn {
+    background:#8e44ad; color:#fff; border:none; padding:12px 20px;
+    border-radius:8px; font-size:15px; font-weight:bold; cursor:pointer; width:100%;
+  }
+  button.btn:hover { background:#732d91; }
+  button.btn:disabled { background:#ccc; }
+  
+  /* القوائم */
+  .item-box {
+    border:1px solid #eee; border-radius:8px; padding:15px; margin-bottom:10px;
+    background:#fafafa; display:flex; justify-content:space-between; align-items:center;
+  }
+  .item-box .info { flex:1; }
+  .item-box .title { font-weight:bold; color:#333; margin-bottom:5px; }
+  .item-box .meta { font-size:13px; color:#666; margin-bottom:3px; }
+  .badge { display:inline-block; background:#e8daef; color:#6c3483; padding:2px 8px; border-radius:12px; font-size:12px; margin-left:5px; }
+  .empty-msg { text-align:center; color:#999; padding:20px; }
+
+  /* رسائل */
+  .msg { margin-top:10px; font-size:14px; font-weight:bold; text-align:center; }
+  .msg.success { color:#27ae60; }
+  .msg.error { color:#e74c3c; }
+</style>
+</head>
+<body>
+
+<!-- شريط التنقل -->
+<div class="navbar">
+  <h1>✨ أناقة جزائرية - لوحة التحكم</h1>
+  <button class="logout-btn" onclick="logout()">تسجيل الخروج</button>
+</div>
+
+<!-- التبويبات -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('products')">📦 المنتجات</div>
+  <div class="tab" onclick="switchTab('orders')">🛒 الطلبات</div>
+  <div class="tab" onclick="switchTab('workers')">👥 العمال</div>
+</div>
+
+<div class="container">
+  
+  <!-- ================= قسم المنتجات ================= -->
+  <div id="productsSection" class="section active">
+    <div class="card">
+      <h2>➕ إضافة منتج جديد</h2>
+      <input type="text" id="pName" placeholder="اسم المنتج (مثال: Ensemble 3 pièces)">
+      <div class="row">
+        <input type="number" id="pPrice" placeholder="السعر الحالي (د.ج)">
+        <input type="number" id="pOldPrice" placeholder="السعر القديم (اختياري)">
+      </div>
+      <textarea id="pDesc" placeholder="وصف المنتج (اختياري)"></textarea>
+      <input type="text" id="pImage" placeholder="رابط الصورة (URL) - اتركه فارغاً إن لم تكن لديك صورة">
+      <input type="text" id="pColors" placeholder="الألوان مفصولة بفاصلة (مثال: بني, أسود, أبيض)">
+      <input type="text" id="pSizes" placeholder="المقاسات مفصولة بفاصلة (مثال: 38, 40, 42, 44)">
+      <button class="btn" id="addProductBtn" onclick="addProduct()">حفظ المنتج</button>
+      <p id="productMsg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>📋 قائمة المنتجات</h2>
+      <div id="productsList"><p class="empty-msg">جاري التحميل...</p></div>
+    </div>
+  </div>
+
+  <!-- ================= قسم الطلبات ================= -->
+  <div id="ordersSection" class="section">
+    <div class="card">
+      <h2>🛒 الطلبات الواردة</h2>
+      <button class="btn" onclick="loadOrders()" style="margin-bottom:15px; background:#3498db;">🔄 تحديث القائمة</button>
+      <div id="ordersList"><p class="empty-msg">جاري التحميل...</p></div>
+    </div>
+  </div>
+
+  <!-- ================= قسم العمال ================= -->
+  <div id="workersSection" class="section">
+    <div class="card">
+      <h2>➕ إضافة عامل جديد</h2>
+      <p style="font-size:13px; color:#666; margin-bottom:15px;">
+        ملاحظة: أرسل اسم المستخدم وكلمة المرور للعامل يدوياً (عبر واتساب أو هاتف) لكي يتمكن من الدخول.
+      </p>
+      <input type="text" id="wUser" placeholder="اسم المستخدم (بالإنكليزية، بدون مسافات)">
+      <input type="password" id="wPass" placeholder="كلمة المرور (6 أحرف على الأقل)">
+      <button class="btn" id="addWorkerBtn" onclick="addWorker()">إنشاء حساب العامل</button>
+      <p id="workerMsg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>👥 قائمة العمال</h2>
+      <div id="workersList"><p class="empty-msg">جاري التحميل...</p></div>
+    </div>
+  </div>
+
+</div>
+
+<script type="module">
+// استيراد دوال Firebase
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword } 
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, doc, getDoc, deleteDoc, query, orderBy, serverTimestamp } 
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// إعدادات Firebase
+const firebaseConfig = {
+  apiKey: "AIzaSyBKNUNF8oo9hpTx0DQOpY6Tnj6Qs-GtA5I",
+  authDomain: "anaqa-dz.firebaseapp.com",
+  projectId: "anaqa-dz",
+  storageBucket: "anaqa-dz.firebasestorage.app",
+  messagingSenderId: "995311791957",
+  appId: "1:995311791957:web:c2c8ee1d6a89745f1e49dc"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// متغير لحفظ UID المدير
+let currentAdminUid = null;
+
+// ===== التحقق من تسجيل الدخول (حماية الصفحة) =====
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    window.location.href = 'index.html'; // طرد الزائر غير المسجل
+    return;
+  }
+  
+  // التأكد من أنه مدير
+  const userDoc = await getDoc(doc(db, 'users', user.uid));
+  if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+    await signOut(auth);
+    window.location.href = 'index.html'; // طرد العامل أو غير المصرح
+    return;
+  }
+
+  currentAdminUid = user.uid;
+  // تحميل البيانات الأولية
+  loadProducts();
+  loadOrders();
+  loadWorkers();
+});
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+// ===== تسجيل الخروج =====
+window.logout = async function() {
+  await signOut(auth);
+  window.location.href = 'index.html';
+};
+
+// ===== التبويبات =====
+window.switchTab = function(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  
+  const tabNames = ['products', 'orders', 'workers'];
+  const tabIndex = tabNames.indexOf(tabName);
+  if (tabIndex >= 0) document.querySelectorAll('.tab')[tabIndex].classList.add('active');
+  document.getElementById(tabName + 'Section').classList.add('active');
+};
+
+// ==========================================
+// 1. إدارة المنتجات
+// ==========================================
+window.addProduct = async function() {
+  const btn = document.getElementById('addProductBtn');
+  const msg = document.getElementById('productMsg');
+  
+  const name = document.getElementById('pName').value.trim();
+  const price = Number(document.getElementById('pPrice').value);
+  const oldPrice = Number(document.getElementById('pOldPrice').value) || null;
+  const desc = document.getElementById('pDesc').value.trim();
+  const image = document.getElementById('pImage').value.trim();
+  
+  // تحويل النصوص المفصولة بفاصلة إلى مصفوفة (Array)
+  const colors = document.getElementById('pColors').value.split(',').map(s => s.trim()).filter(Boolean);
+  const sizes = document.getElementById('pSizes').value.split(',').map(s => s.trim()).filter(Boolean);
+
+  if (!name || !price || !image) {
+    msg.className = 'msg error';
+    msg.textContent = 'الرجاء إدخال اسم المنتج، السعر، ورابط الصورة على الأقل.';
+    return;
+  }
+
+  btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+  msg.textContent = '';
+
+  try {
+    await addDoc(collection(db, 'products'), {
+      name, price, old_price: oldPrice, description: desc, image_url: image,
+      colors, sizes, createdAt: serverTimestamp()
+    });
+    
+    msg.className = 'msg success';
+    msg.textContent = '✅ تم إضافة المنتج بنجاح!';
+    
+    // تفريغ الحقول
+    document.getElementById('pName').value = '';
+    document.getElementById('pPrice').value = '';
+    document.getElementById('pOldPrice').value = '';
+    document.getElementById('pDesc').value = '';
+    document.getElementById('pImage').value = '';
+    document.getElementById('pColors').value = '';
+    document.getElementById('pSizes').value = '';
+    
+    loadProducts();
+  } catch (error) {
+    console.error(error);
+    msg.className = 'msg error';
+    msg.textContent = 'حدث خطأ أثناء الحفظ.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'حفظ المنتج';
+  }
+};
+
+window.loadProducts = async function() {
+  const list = document.getElementById('productsList');
+  try {
+    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    
+    if (snapshot.empty) {
+      list.innerHTML = '<p class="empty-msg">لا توجد منتجات مضافة حتى الآن.</p>';
+      return;
+    }
+
+    list.innerHTML = '';
+    snapshot.forEach(doc => {
+      const p = doc.data();
+      list.innerHTML += `
+        <div class="item-box">
+          <div class="info">
+            <div class="title">${escapeHTML(p.name)} — <span style="color:#e74c3c">${escapeHTML(p.price)} د.ج</span></div>
+            <div class="meta">رابط صفحة المنتج: <a href="product.html?id=${escapeHTML(doc.id)}" target="_blank">product.html?id=${escapeHTML(doc.id)}</a></div>
+            <div class="meta">${(Array.isArray(p.colors) ? p.colors : []).map(c => `<span class="badge">${escapeHTML(c)}</span>`).join('')} ${(Array.isArray(p.sizes) ? p.sizes : []).map(s => `<span class="badge" style="background:#d4efdf;color:#27ae60">${escapeHTML(s)}</span>`).join('')}</div>
+          </div>
+          <button onclick="deleteProduct('${escapeHTML(doc.id)}')" style="background:#e74c3c;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;">حذف</button>
+        </div>
+      `;
+    });
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = '<p class="empty-msg" style="color:red">خطأ في تحميل المنتجات.</p>';
+  }
+};
+
+window.deleteProduct = async function(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+  try {
+    await deleteDoc(doc(db, 'products', id));
+    loadProducts();
+  } catch (e) { alert('حدث خطأ أثناء الحذف'); }
+};
+
+// ==========================================
+// 2. إدارة الطلبات
+// ==========================================
+window.loadOrders = async function() {
+  const list = document.getElementById('ordersList');
+  list.innerHTML = '<p class="empty-msg">جاري التحديث...</p>';
+  try {
+    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    
+    if (snapshot.empty) {
+      list.innerHTML = '<p class="empty-msg">لا توجد طلبات حتى الآن.</p>';
+      return;
+    }
+
+    list.innerHTML = '';
+    snapshot.forEach(doc => {
+      const o = doc.data();
+      // تحويل التاريخ
+      let dateStr = 'غير محدد';
+      if (o.createdAt) {
+        dateStr = o.createdAt.toDate().toLocaleString('ar-DZ');
+      }
+      
+      list.innerHTML += `
+        <div class="item-box">
+          <div class="info">
+            <div class="title">${escapeHTML(o.product_name)} <span style="color:#e74c3c">(${escapeHTML(o.price)} د.ج)</span></div>
+            <div class="meta">👤 الاسم: <b>${escapeHTML(o.customer_name)}</b> | 📞 الهاتف: <b>${escapeHTML(o.customer_phone)}</b></div>
+            <div class="meta">📍 الولاية: ${escapeHTML(o.wilaya)} | المقاس: ${escapeHTML(o.size)} | اللون: ${escapeHTML(o.color)}</div>
+            <div class="meta" style="font-size:11px; color:#999; margin-top:5px;">🕒 ${dateStr}</div>
+          </div>
+        </div>
+      `;
+    });
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = '<p class="empty-msg" style="color:red">خطأ في تحميل الطلبات.</p>';
+  }
+};
+
+// ==========================================
+// 3. إدارة العمال (Secondary App Trick)
+// ==========================================
+window.addWorker = async function() {
+  const btn = document.getElementById('addWorkerBtn');
+  const msg = document.getElementById('workerMsg');
+  
+  const username = document.getElementById('wUser').value.trim().toLowerCase().replace(/\s+/g, '');
+  const password = document.getElementById('wPass').value;
+
+  if (!username || !password) {
+    msg.className = 'msg error'; msg.textContent = 'يرجى ملء جميع الحقول.'; return;
+  }
+  if (password.length < 6) {
+    msg.className = 'msg error'; msg.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'; return;
+  }
+
+  const internalEmail = `${username}@anaqa-dz.internal`;
+
+  btn.disabled = true; btn.textContent = 'جاري الإنشاء...'; msg.textContent = '';
+
+  try {
+    // 1. إنشاء تطبيق Firebase ثانوي (حتى لا يتم طرد المدير من حسابه)
+    const secondaryApp = initializeApp(firebaseConfig, "Secondary");
+    const secondaryAuth = getAuth(secondaryApp);
+
+    // 2. إنشاء الحساب في Auth
+    const userCred = await createUserWithEmailAndPassword(secondaryAuth, internalEmail, password);
+
+    // 3. تسجيل خروج التطبيق الثانوي وحذفه (تنظيف)
+    await signOut(secondaryAuth);
+    await deleteApp(secondaryApp);
+
+    // 4. حفظ بيانات العامل في Firestore (باستخدام حساب المدير الحالي)
+    await addDoc(collection(db, 'users'), {
+      username: username,
+      role: 'worker',
+      uid: userCred.user.uid,
+      createdBy: currentAdminUid,
+      createdAt: serverTimestamp()
+    });
+
+    msg.className = 'msg success';
+    msg.textContent = '✅ تم إنشاء حساب العامل بنجاح! يمكنك إرسال البيانات له الآن.';
+    
+    document.getElementById('wUser').value = '';
+    document.getElementById('wPass').value = '';
+    loadWorkers();
+
+  } catch (error) {
+    console.error(error);
+    msg.className = 'msg error';
+    if (error.code === 'auth/email-already-in-use') {
+      msg.textContent = 'اسم المستخدم هذا محجوز مسبقاً، اختر اسماً آخر.';
+    } else {
+      msg.textContent = 'حدث خطأ أثناء إنشاء الحساب.';
+    }
+  } finally {
+    btn.disabled = false; btn.textContent = 'إنشاء حساب العامل';
+  }
+};
+
+window.loadWorkers = async function() {
+  const list = document.getElementById('workersList');
+  try {
+    const q = query(collection(db, 'users'));
+    const snapshot = await getDocs(q);
+    
+    const workers = [];
+    snapshot.forEach(doc => {
+      const u = doc.data();
+      if (u.role === 'worker') workers.push(u);
+    });
+
+    if (workers.length === 0) {
+      list.innerHTML = '<p class="empty-msg">لا يوجد عمال مضافون.</p>';
+      return;
+    }
+
+    list.innerHTML = '';
+    workers.forEach(w => {
+      list.innerHTML += `
+        <div class="item-box">
+          <div class="info">
+            <div class="title">👤 ${escapeHTML(w.username)}</div>
+            <div class="meta">الصلاحية: عامل توصيل/مبيعات</div>
+          </div>
+        </div>
+      `;
+    });
+  } catch (error) {
+    console.error(error);
+    list.innerHTML = '<p class="empty-msg" style="color:red">خطأ في تحميل العمال.</p>';
+  }
+};
+</script>
+</body>
+</html>
