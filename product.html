@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -36,7 +37,14 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  collection,
+  addDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBKNUNF8oo9hpTx0DQOpY6Tnj6Qs-GtA5I",
@@ -110,7 +118,11 @@ const WILAYAS = [
 
 function escapeHTML(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
   }[ch]));
 }
 
@@ -126,7 +138,6 @@ function safeImageUrl(value) {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// الحصول على ID المنتج من رابط الصفحة (مثال: product.html?id=12345)
 const params = new URLSearchParams(window.location.search);
 const productId = params.get('id');
 
@@ -136,9 +147,13 @@ let selectedColor = "";
 
 async function loadProduct() {
   const appDiv = document.getElementById('app');
-  
+
   if (!productId) {
-    appDiv.innerHTML = '<div class="success-msg" style="display:block;color:red;"><h2>عذراً</h2><p>رابط المنتج غير صحيح.</p></div>';
+    appDiv.innerHTML = `
+      <div class="success-msg" style="display:block;color:red;">
+        <h2>عذراً</h2>
+        <p>رابط المنتج غير صحيح.</p>
+      </div>`;
     return;
   }
 
@@ -147,82 +162,170 @@ async function loadProduct() {
     const docSnap = await getDoc(docRef);
 
     if (!docSnap.exists()) {
-      appDiv.innerHTML = '<div class="success-msg" style="display:block;color:red;"><h2>عذراً</h2><p>هذا المنتج غير موجود أو تم حذفه.</p></div>';
+      appDiv.innerHTML = `
+        <div class="success-msg" style="display:block;color:red;">
+          <h2>عذراً</h2>
+          <p>هذا المنتج غير موجود أو تم حذفه.</p>
+        </div>`;
       return;
     }
 
     currentProduct = docSnap.data();
-    
+
+    // قراءة بيانات المنتج بأسماء الحقول الصحيحة
+    const productImage = safeImageUrl(currentProduct.image_url);
+
+    const productSizes =
+      Array.isArray(currentProduct.sizes) && currentProduct.sizes.length
+        ? currentProduct.sizes
+        : ['غير محدد'];
+
+    const productColors =
+      Array.isArray(currentProduct.colors) && currentProduct.colors.length
+        ? currentProduct.colors
+        : ['غير محدد'];
+
+    // اختيار تلقائي إذا لم يحدد المدير مقاسات أو ألواناً
+    selectedSize =
+      productSizes.length === 1 && productSizes[0] === 'غير محدد'
+        ? 'غير محدد'
+        : '';
+
+    selectedColor =
+      productColors.length === 1 && productColors[0] === 'غير محدد'
+        ? 'غير محدد'
+        : '';
+
     // بناء واجهة المنتج
     appDiv.innerHTML = `
       <div class="logo-top">✨ أناقة جزائرية</div>
-      ${productImage ? `<img src="${escapeHTML(productImage)}" alt="${escapeHTML(currentProduct.name)}">` : ''}
+
+      ${productImage
+        ? `<img src="${escapeHTML(productImage)}" alt="${escapeHTML(currentProduct.name)}">`
+        : ''}
+
       <h1>${escapeHTML(currentProduct.name)}</h1>
+
       <div class="price">
-        <span class="current">${escapeHTML(currentProduct.price)} د.ج</span>
-        ${currentProduct.old_price ? `<span class="old">${escapeHTML(currentProduct.old_price)} د.ج</span>` : ''}
+        <span class="current">
+          ${escapeHTML(currentProduct.price)} د.ج
+        </span>
+
+        ${currentProduct.old_price
+          ? `<span class="old">${escapeHTML(currentProduct.old_price)} د.ج</span>`
+          : ''}
       </div>
+
       <p class="desc">${escapeHTML(currentProduct.description)}</p>
 
       <div class="section-title">اختر المقاس:</div>
       <div class="options" id="sizeOpts">
-        ${productSizes.map(s => `<div class="option" data-val="${escapeHTML(s)}">${escapeHTML(s)}</div>`).join('')}
+        ${productSizes.map(s => `
+          <div class="option ${s === 'غير محدد' ? 'selected' : ''}"
+               data-val="${escapeHTML(s)}">
+            ${escapeHTML(s)}
+          </div>
+        `).join('')}
       </div>
 
       <div class="section-title">اختر اللون:</div>
       <div class="options" id="colorOpts">
-        ${productColors.map(c => `<div class="option" data-val="${escapeHTML(c)}">${escapeHTML(c)}</div>`).join('')}
+        ${productColors.map(c => `
+          <div class="option ${c === 'غير محدد' ? 'selected' : ''}"
+               data-val="${escapeHTML(c)}">
+            ${escapeHTML(c)}
+          </div>
+        `).join('')}
       </div>
 
-      <div class="section-title">معلومات التوصيل (الدفع عند الاستلام):</div>
-      <input type="text" id="cName" placeholder="الاسم الكامل" required>
-      <input type="tel" id="cPhone" placeholder="رقم الهاتف (10 أرقام)" required>
+      <div class="section-title">
+        معلومات التوصيل (الدفع عند الاستلام):
+      </div>
+
+      <input type="text" id="cName"
+             placeholder="الاسم الكامل" required>
+
+      <input type="tel" id="cPhone"
+             placeholder="رقم الهاتف (10 أرقام)" required>
+
       <select id="cWilaya" required>
         <option value="">اختر الولاية</option>
-        ${WILAYAS.map(w => `<option value="${w}">${w}</option>`).join('')}
+        ${WILAYAS.map(w => `
+          <option value="${escapeHTML(w)}">${escapeHTML(w)}</option>
+        `).join('')}
       </select>
 
-      <button class="btn-submit" id="submitBtn" onclick="submitOrder()">تأكيد الطلب الآن</button>
+      <button class="btn-submit" id="submitBtn"
+              onclick="submitOrder()">
+        تأكيد الطلب الآن
+      </button>
     `;
 
-    // أحداث اختيار المقاس واللون
+    // أحداث اختيار المقاس
     document.querySelectorAll('#sizeOpts .option').forEach(opt => {
       opt.onclick = () => {
-        document.querySelectorAll('#sizeOpts .option').forEach(o => o.classList.remove('selected'));
+        document.querySelectorAll('#sizeOpts .option')
+          .forEach(o => o.classList.remove('selected'));
+
         opt.classList.add('selected');
         selectedSize = opt.dataset.val;
       };
     });
 
+    // أحداث اختيار اللون
     document.querySelectorAll('#colorOpts .option').forEach(opt => {
       opt.onclick = () => {
-        document.querySelectorAll('#colorOpts .option').forEach(o => o.classList.remove('selected'));
+        document.querySelectorAll('#colorOpts .option')
+          .forEach(o => o.classList.remove('selected'));
+
         opt.classList.add('selected');
         selectedColor = opt.dataset.val;
       };
     });
 
   } catch (error) {
-    console.error(error);
-    appDiv.innerHTML = '<p style="color:red;text-align:center;">حدث خطأ في الاتصال، يرجى تحديث الصفحة.</p>';
+    console.error("خطأ تحميل المنتج:", error);
+
+    appDiv.innerHTML = `
+      <p style="color:red;text-align:center;">
+        حدث خطأ في الاتصال، يرجى تحديث الصفحة.
+      </p>`;
   }
 }
 
+// إرسال الطلب
 window.submitOrder = async function() {
   const name = document.getElementById('cName').value.trim();
   const phone = document.getElementById('cPhone').value.trim();
   const wilaya = document.getElementById('cWilaya').value;
   const btn = document.getElementById('submitBtn');
 
-  if (!name || !phone || !wilaya) { alert('يرجى ملء جميع الحقول.'); return; }
-  if (!/^\\d{10}$/.test(phone)) { alert('يرجى إدخال رقم هاتف صحيح مكوّن من 10 أرقام.'); return; }
-  if (!selectedSize) { alert('يرجى اختيار المقاس أولاً.'); return; }
-  if (!selectedColor) { alert('يرجى اختيار اللون أولاً.'); return; }
+  if (!name || !phone || !wilaya) {
+    alert('يرجى ملء جميع الحقول.');
+    return;
+  }
 
-  btn.disabled = true; btn.textContent = 'جاري إرسال الطلب...';
+  // التحقق الصحيح من رقم الهاتف: عشرة أرقام
+  if (!/^\d{10}$/.test(phone)) {
+    alert('يرجى إدخال رقم هاتف صحيح مكوّن من 10 أرقام.');
+    return;
+  }
+
+  if (!selectedSize) {
+    alert('يرجى اختيار المقاس أولاً.');
+    return;
+  }
+
+  if (!selectedColor) {
+    alert('يرجى اختيار اللون أولاً.');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'جاري إرسال الطلب...';
 
   try {
-    // حفظ الطلب في قاعدة البيانات
+    // حفظ الطلب في Firestore
     await addDoc(collection(db, 'orders'), {
       product_id: productId,
       product_name: currentProduct.name,
@@ -236,18 +339,26 @@ window.submitOrder = async function() {
       createdAt: serverTimestamp()
     });
 
-    // إظهار رسالة النجاح
+    // رسالة نجاح الطلب
     document.getElementById('app').innerHTML = `
       <div class="success-msg" style="display:block;">
-        <div style="font-size:50px; margin-bottom:15px;">✅</div>
+        <div style="font-size:50px;margin-bottom:15px;">✅</div>
         <h2>تم استلام طلبك بنجاح!</h2>
-        <p style="color:#555; margin-top:10px;">شكراً لك ${escapeHTML(name)}، سنتصل بك على الرقم ${escapeHTML(phone)} قريباً لتأكيد الطلب.</p>
+        <p style="color:#555;margin-top:10px;">
+          شكراً لك ${escapeHTML(name)}،
+          سنتصل بك على الرقم ${escapeHTML(phone)}
+          قريباً لتأكيد الطلب.
+        </p>
       </div>
     `;
+
   } catch (error) {
-    console.error(error);
+    console.error("خطأ إرسال الطلب:", error);
+
     alert('حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.');
-    btn.disabled = false; btn.textContent = 'تأكيد الطلب الآن';
+
+    btn.disabled = false;
+    btn.textContent = 'تأكيد الطلب الآن';
   }
 };
 
