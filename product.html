@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أناقة جزائرية — اطلب الآن</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; }
+  body { background:#f5f5f5; padding:15px; }
+  .container { max-width:500px; margin:0 auto; background:#fff; border-radius:12px; padding:20px; box-shadow:0 2px 10px rgba(0,0,0,0.08); }
+  .logo-top { text-align:center; margin-bottom:15px; font-size:20px; font-weight:bold; color:#5b2c6f; }
+  img { width:100%; border-radius:8px; margin-bottom:15px; display:block; }
+  h1 { font-size:20px; margin-bottom:10px; color:#333; }
+  .price { margin-bottom:15px; display:flex; align-items:center; gap:10px; }
+  .price .current { font-size:24px; font-weight:bold; color:#e74c3c; }
+  .price .old { font-size:16px; text-decoration:line-through; color:#999; }
+  .desc { color:#555; margin-bottom:20px; line-height:1.6; font-size:15px; }
+  .section-title { font-size:14px; font-weight:bold; margin-bottom:8px; color:#5b2c6f; }
+  .options { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:15px; }
+  .option { padding:8px 16px; border:1px solid #ddd; border-radius:6px; cursor:pointer; font-size:14px; background:#fff; transition:all 0.2s; }
+  .option.selected { border-color:#8e44ad; background:#f4ecf7; color:#8e44ad; font-weight:bold; }
+  input, select { width:100%; padding:12px; border:1px solid #ddd; border-radius:6px; margin-bottom:12px; font-size:14px; }
+  .btn-submit { width:100%; padding:14px; background:#8e44ad; color:#fff; border:none; border-radius:6px; font-size:16px; font-weight:bold; cursor:pointer; transition: background 0.2s; }
+  .btn-submit:hover { background:#732d91; }
+  .btn-submit:disabled { background:#ccc; cursor:not-allowed; }
+  .success-msg { display:none; text-align:center; padding:30px 20px; color:#27ae60; }
+  .success-msg h2 { font-size:22px; margin-bottom:10px; }
+  .loading { text-align:center; padding:40px; color:#666; }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <p class="loading">جاري تحميل المنتج...</p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBKNUNF8oo9hpTx0DQOpY6Tnj6Qs-GtA5I",
+  authDomain: "anaqa-dz.firebaseapp.com",
+  projectId: "anaqa-dz",
+  storageBucket: "anaqa-dz.firebasestorage.app",
+  messagingSenderId: "995311791957",
+  appId: "1:995311791957:web:c2c8ee1d6a89745f1e49dc"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+// الحصول على ID المنتج من رابط الصفحة (مثال: product.html?id=12345)
+const params = new URLSearchParams(window.location.search);
+const productId = params.get('id');
+
+let currentProduct = null;
+let selectedSize = "";
+let selectedColor = "";
+
+async function loadProduct() {
+  const appDiv = document.getElementById('app');
+  
+  if (!productId) {
+    appDiv.innerHTML = '<div class="success-msg" style="display:block;color:red;"><h2>عذراً</h2><p>رابط المنتج غير صحيح.</p></div>';
+    return;
+  }
+
+  try {
+    const docRef = doc(db, 'products', productId);
+    const docSnap = await getDoc(docRef);
+
+    if (!docSnap.exists()) {
+      appDiv.innerHTML = '<div class="success-msg" style="display:block;color:red;"><h2>عذراً</h2><p>هذا المنتج غير موجود أو تم حذفه.</p></div>';
+      return;
+    }
+
+    currentProduct = docSnap.data();
+    
+    // بناء واجهة المنتج
+    appDiv.innerHTML = `
+      <div class="logo-top">✨ أناقة جزائرية</div>
+      <img src="${currentProduct.image_url}" alt="${currentProduct.name}">
+      <h1>${currentProduct.name}</h1>
+      <div class="price">
+        <span class="current">${currentProduct.price} د.ج</span>
+        ${currentProduct.old_price ? `<span class="old">${currentProduct.old_price} د.ج</span>` : ''}
+      </div>
+      <p class="desc">${currentProduct.description}</p>
+
+      <div class="section-title">اختر المقاس:</div>
+      <div class="options" id="sizeOpts">
+        ${currentProduct.sizes.map(s => `<div class="option" data-val="${s}">${s}</div>`).join('')}
+      </div>
+
+      <div class="section-title">اختر اللون:</div>
+      <div class="options" id="colorOpts">
+        ${currentProduct.colors.map(c => `<div class="option" data-val="${c}">${c}</div>`).join('')}
+      </div>
+
+      <div class="section-title">معلومات التوصيل (الدفع عند الاستلام):</div>
+      <input type="text" id="cName" placeholder="الاسم الكامل" required>
+      <input type="tel" id="cPhone" placeholder="رقم الهاتف (10 أرقام)" required>
+      <select id="cWilaya" required>
+        <option value="">اختر الولاية</option>
+        ${["16 - الجزائر","31 - وهران","25 - قسنطينة","09 - البليدة","19 - سطيف","06 - بجاية","23 - عنابة","05 - باتنة","13 - تلمسان","15 - تيزي وزو","27 - مستغانم","35 - بومرداس","02 - الشلف","18 - جيجل","21 - سكيكدة","24 - قالمة","34 - برج بوعريريج","43 - ميلة","44 - عين الدفلى","46 - عين تموشنت"].map(w => `<option value="${w}">${w}</option>`).join('')}
+      </select>
+
+      <button class="btn-submit" id="submitBtn" onclick="submitOrder()">تأكيد الطلب الآن</button>
+    `;
+
+    // أحداث اختيار المقاس واللون
+    document.querySelectorAll('#sizeOpts .option').forEach(opt => {
+      opt.onclick = () => {
+        document.querySelectorAll('#sizeOpts .option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedSize = opt.dataset.val;
+      };
+    });
+
+    document.querySelectorAll('#colorOpts .option').forEach(opt => {
+      opt.onclick = () => {
+        document.querySelectorAll('#colorOpts .option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedColor = opt.dataset.val;
+      };
+    });
+
+  } catch (error) {
+    console.error(error);
+    appDiv.innerHTML = '<p style="color:red;text-align:center;">حدث خطأ في الاتصال، يرجى تحديث الصفحة.</p>';
+  }
+}
+
+window.submitOrder = async function() {
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const wilaya = document.getElementById('cWilaya').value;
+  const btn = document.getElementById('submitBtn');
+
+  if (!name || !phone || !wilaya) { alert('يرجى ملء جميع الحقول.'); return; }
+  if (!selectedSize) { alert('يرجى اختيار المقاس أولاً.'); return; }
+  if (!selectedColor) { alert('يرجى اختيار اللون أولاً.'); return; }
+
+  btn.disabled = true; btn.textContent = 'جاري إرسال الطلب...';
+
+  try {
+    // حفظ الطلب في قاعدة البيانات
+    await addDoc(collection(db, 'orders'), {
+      product_id: productId,
+      product_name: currentProduct.name,
+      price: currentProduct.price,
+      size: selectedSize,
+      color: selectedColor,
+      customer_name: name,
+      customer_phone: phone,
+      wilaya: wilaya,
+      status: 'new',
+      createdAt: serverTimestamp()
+    });
+
+    // إظهار رسالة النجاح
+    document.getElementById('app').innerHTML = `
+      <div class="success-msg" style="display:block;">
+        <div style="font-size:50px; margin-bottom:15px;">✅</div>
+        <h2>تم استلام طلبك بنجاح!</h2>
+        <p style="color:#555; margin-top:10px;">شكراً لك ${name}، سنتصل بك على الرقم ${phone} قريباً لتأكيد الطلب.</p>
+      </div>
+    `;
+  } catch (error) {
+    console.error(error);
+    alert('حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.');
+    btn.disabled = false; btn.textContent = 'تأكيد الطلب الآن';
+  }
+};
+
+loadProduct();
+</script>
+</body>
+</html>
