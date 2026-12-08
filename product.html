@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أناقة جزائرية — اطلب الآن</title>
+<style>
+  :root {
+    --primary: #6c3483;
+    --primary-light: #f5eef8;
+    --accent: #e74c3c;
+    --success: #27ae60;
+    --text: #2c3e50;
+    --muted: #7f8c8d;
+    --border: #e5e8e8;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,sans-serif; }
+  body { background:#f4f6f9; color:var(--text); padding:15px 10px 50px; }
+  
+  .container {
+    max-width:560px; margin:0 auto; background:#fff; border-radius:18px;
+    overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.07);
+  }
+  .header-bar {
+    background:linear-gradient(135deg, #6c3483, #4a235a); color:#fff;
+    text-align:center; padding:14px; font-size:18px; font-weight:bold;
+    letter-spacing:0.5px;
+  }
+  .trust-banner {
+    background:#fef9e7; color:#b7950b; text-align:center; padding:8px;
+    font-size:13px; font-weight:bold; border-bottom:1px solid #fcf3cf;
+  }
+
+  /* معرض الصور */
+  .gallery { padding:15px 15px 0; }
+  .main-img-wrap {
+    width:100%; aspect-ratio:1/1; max-height:420px; border-radius:14px;
+    overflow:hidden; background:#f8f9f9; border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .main-img-wrap img { width:100%; height:100%; object-fit:cover; transition:opacity 0.25s; }
+  .thumbs {
+    display:flex; gap:8px; overflow-x:auto; padding:10px 2px; scrollbar-width:thin;
+  }
+  .thumb {
+    width:64px; height:64px; border-radius:10px; object-fit:cover; cursor:pointer;
+    border:2px solid transparent; opacity:0.65; transition:all 0.2s; flex-shrink:0;
+  }
+  .thumb.active, .thumb:hover { border-color:var(--primary); opacity:1; transform:scale(1.03); }
+
+  .content { padding:18px 20px 25px; }
+  h1 { font-size:22px; margin-bottom:8px; color:#1a252f; line-height:1.4; }
+  
+  .price-row { display:flex; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .price-current { font-size:26px; font-weight:800; color:var(--accent); }
+  .price-old { font-size:16px; text-decoration:line-through; color:#95a5a6; }
+  .discount-badge {
+    background:#fadbd8; color:#c0392b; font-size:12px; font-weight:bold;
+    padding:3px 9px; border-radius:20px;
+  }
+
+  .desc {
+    color:#566573; margin-bottom:20px; line-height:1.7; font-size:14.5px;
+    background:#fbfcfc; padding:12px 14px; border-radius:10px; border-right:3px solid var(--primary);
+    white-space:pre-line;
+  }
+
+  .section-label {
+    font-size:14px; font-weight:bold; margin-bottom:10px; color:var(--primary);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .selected-hint { font-size:13px; color:#555; font-weight:normal; }
+
+  /* خيارات المقاسات */
+  .options { display:flex; flex-wrap:wrap; gap:9px; margin-bottom:18px; }
+  .size-opt {
+    padding:9px 18px; border:1.5px solid var(--border); border-radius:10px;
+    cursor:pointer; font-size:14px; background:#fff; font-weight:600; transition:all 0.2s;
+  }
+  .size-opt.selected {
+    border-color:var(--primary); background:var(--primary-light); color:var(--primary);
+    box-shadow:0 2px 8px rgba(108,52,131,0.15);
+  }
+
+  /* أيقونات الألوان */
+  .color-options { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+  .color-swatch {
+    width:40px; height:40px; border-radius:50%; cursor:pointer; position:relative;
+    border:2px solid #dcdde1; transition:transform 0.2s, box-shadow 0.2s;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .color-swatch:hover { transform:scale(1.08); }
+  .color-swatch.selected {
+    transform:scale(1.12);
+    box-shadow:0 0 0 3px #fff, 0 0 0 5px var(--primary);
+  }
+  .color-swatch.selected::after {
+    content:"✓"; color:#fff; font-weight:bold; font-size:16px;
+    text-shadow:0 1px 3px rgba(0,0,0,0.75);
+  }
+
+  /* بطاقة نموذج الطلب */
+  .order-box {
+    background:#faf8fc; border:1.5px solid #e8daef; border-radius:16px;
+    padding:18px; margin-top:10px;
+  }
+  .order-box-title {
+    font-size:17px; font-weight:bold; color:var(--primary); margin-bottom:14px;
+    text-align:center; padding-bottom:10px; border-bottom:1px dashed #d7bde2;
+  }
+
+  .field-group { margin-bottom:12px; }
+  .field-group label { display:block; font-size:13px; font-weight:600; margin-bottom:5px; color:#34495e; }
+  input, select, textarea {
+    width:100%; padding:12px 14px; border:1.5px solid #dcdde1; border-radius:10px;
+    font-size:14px; background:#fff; transition:border-color 0.2s; font-family:inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--primary); }
+  textarea { resize:vertical; min-height:70px; }
+
+  .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:440px) { .row-2 { grid-template-columns:1fr; } }
+
+  /* التحكم بالكمية */
+  .qty-control {
+    display:flex; align-items:center; justify-content:space-between;
+    background:#fff; border:1.5px solid #dcdde1; border-radius:10px; padding:6px 12px;
+    margin-bottom:14px;
+  }
+  .qty-btns { display:flex; align-items:center; gap:14px; }
+  .qty-btn {
+    width:32px; height:32px; border-radius:8px; border:none; background:var(--primary-light);
+    color:var(--primary); font-size:18px; font-weight:bold; cursor:pointer;
+  }
+  .qty-val { font-size:16px; font-weight:bold; min-width:24px; text-align:center; }
+
+  /* ملخص الفاتورة الأنيق */
+  .summary-card {
+    background:#fff; border-radius:12px; padding:14px 16px; margin:15px 0;
+    border:1px solid #e8daef; box-shadow:0 3px 10px rgba(0,0,0,0.03);
+  }
+  .summary-line {
+    display:flex; justify-content:space-between; font-size:14px; color:#555;
+    margin-bottom:8px;
+  }
+  .summary-total {
+    display:flex; justify-content:space-between; align-items:center;
+    border-top:1.5px dashed #e0e0e0; padding-top:10px; margin-top:6px;
+    font-size:17px; font-weight:800; color:var(--primary);
+  }
+  .summary-total span:last-child { color:var(--accent); font-size:20px; }
+
+  .btn-submit {
+    width:100%; padding:16px; background:linear-gradient(135deg, #27ae60, #219150);
+    color:#fff; border:none; border-radius:12px; font-size:17px; font-weight:bold;
+    cursor:pointer; box-shadow:0 6px 18px rgba(39,174,96,0.3);
+    transition:transform 0.15s, box-shadow 0.2s;
+  }
+  .btn-submit:hover { transform:translateY(-1px); box-shadow:0 8px 22px rgba(39,174,96,0.4); }
+  .btn-submit:disabled { background:#bdc3c7; box-shadow:none; cursor:not-allowed; }
+
+  .guarantees {
+    display:flex; justify-content:space-around; text-align:center; margin-top:16px;
+    padding-top:12px; border-top:1px solid #eee; font-size:12px; color:#666;
+  }
+  .guarantees div span { display:block; font-size:18px; margin-bottom:3px; }
+
+  .success-msg { text-align:center; padding:45px 25px; }
+  .success-msg h2 { font-size:24px; color:var(--success); margin-bottom:10px; }
+  .loading { text-align:center; padding:60px 20px; color:#666; font-size:16px; }
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <p class="loading">⏳ جاري تحميل تفاصيل المنتج...</p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBKNUNF8oo9hpTx0DQOpY6Tnj6Qs-GtA5I",
+  authDomain: "anaqa-dz.firebaseapp.com",
+  projectId: "anaqa-dz",
+  storageBucket: "anaqa-dz.firebasestorage.app",
+  messagingSenderId: "995311791957",
+  appId: "1:995311791957:web:c2c8ee1d6a89745f1e49dc"
+};
+
+const WILAYAS = [
+  { code: "01", name: "01 - أدرار" }, { code: "02", name: "02 - الشلف" },
+  { code: "03", name: "03 - الأغواط" }, { code: "04", name: "04 - أم البواقي" },
+  { code: "05", name: "05 - باتنة" }, { code: "06", name: "06 - بجاية" },
+  { code: "07", name: "07 - بسكرة" }, { code: "08", name: "08 - بشار" },
+  { code: "09", name: "09 - البليدة" }, { code: "10", name: "10 - البويرة" },
+  { code: "11", name: "11 - تمنراست" }, { code: "12", name: "12 - تبسة" },
+  { code: "13", name: "13 - تلمسان" }, { code: "14", name: "14 - تيارت" },
+  { code: "15", name: "15 - تيزي وزو" }, { code: "16", name: "16 - الجزائر" },
+  { code: "17", name: "17 - الجلفة" }, { code: "18", name: "18 - جيجل" },
+  { code: "19", name: "19 - سطيف" }, { code: "20", name: "20 - سعيدة" },
+  { code: "21", name: "21 - سكيكدة" }, { code: "22", name: "22 - سيدي بلعباس" },
+  { code: "23", name: "23 - عنابة" }, { code: "24", name: "24 - قالمة" },
+  { code: "25", name: "25 - قسنطينة" }, { code: "26", name: "26 - المدية" },
+  { code: "27", name: "27 - مستغانم" }, { code: "28", name: "28 - المسيلة" },
+  { code: "29", name: "29 - معسكر" }, { code: "30", name: "30 - ورقلة" },
+  { code: "31", name: "31 - وهران" }, { code: "32", name: "32 - البيض" },
+  { code: "33", name: "33 - إليزي" }, { code: "34", name: "34 - برج بوعريريج" },
+  { code: "35", name: "35 - بومرداس" }, { code: "36", name: "36 - الطارف" },
+  { code: "37", name: "37 - تندوف" }, { code: "38", name: "38 - تيسمسيلت" },
+  { code: "39", name: "39 - الوادي" }, { code: "40", name: "40 - خنشلة" },
+  { code: "41", name: "41 - سوق أهراس" }, { code: "42", name: "42 - تيبازة" },
+  { code: "43", name: "43 - ميلة" }, { code: "44", name: "44 - عين الدفلى" },
+  { code: "45", name: "45 - النعامة" }, { code: "46", name: "46 - عين تموشنت" },
+  { code: "47", name: "47 - غرداية" }, { code: "48", name: "48 - غليزان" },
+  { code: "49", name: "49 - تيميمون" }, { code: "50", name: "50 - برج باجي مختار" },
+  { code: "51", name: "51 - أولاد جلال" }, { code: "52", name: "52 - بني عباس" },
+  { code: "53", name: "53 - عين صالح" }, { code: "54", name: "54 - عين قزام" },
+  { code: "55", name: "55 - تقرت" }, { code: "56", name: "56 - جانت" },
+  { code: "57", name: "57 - المغير" }, { code: "58", name: "58 - المنيعة" }
+];
+
+const COLOR_MAP = {
+  'أسود': '#1a1a1a', 'اسود': '#1a1a1a', 'black': '#1a1a1a',
+  'أبيض': '#ffffff', 'ابيض': '#ffffff', 'white': '#ffffff',
+  'أحمر': '#e74c3c', 'احمر': '#e74c3c', 'red': '#e74c3c',
+  'أزرق': '#2980b9', 'ازرق': '#2980b9', 'blue': '#2980b9',
+  'كحلي': '#1b2631', 'أزرق داكن': '#1b2631', 'navy': '#1b2631',
+  'سماوي': '#5dade2', 'لبني': '#85c1e9',
+  'أخضر': '#27ae60', 'اخضر': '#27ae60', 'green': '#27ae60',
+  'زيتي': '#556b2f', 'olive': '#556b2f',
+  'أصفر': '#f1c40f', 'اصفر': '#f1c40f', 'yellow': '#f1c40f',
+  'برتقالي': '#e67e22', 'orange': '#e67e22',
+  'بني': '#6e2c00', 'brown': '#6e2c00',
+  'بيج': '#e5d3b3', 'beige': '#e5d3b3', 'كريمي': '#f5eef8',
+  'رمادي': '#7f8c8d', 'رصاصي': '#7f8c8d', 'grey': '#7f8c8d', 'gray': '#7f8c8d',
+  'وردي': '#f1948a', 'زهري': '#ff69b4', 'pink': '#ff69b4',
+  'بنفسجي': '#8e44ad', 'موف': '#9b59b6', 'purple': '#8e44ad',
+  'ذهبي': '#d4af37', 'gold': '#d4af37',
+  'فضي': '#bdc3c7', 'silver': '#bdc3c7',
+  'عنابي': '#7b241c', 'بوردو': '#641e16', 'maroon': '#641e16'
+};
+
+function parseColor(raw) {
+  const str = String(raw || '').trim();
+  if (str.includes(':')) {
+    const [name, hex] = str.split(':');
+    return { name: name.trim(), hex: hex.trim() };
+  }
+  if (/^#[0-9a-fA-F]{3,6}$/.test(str)) {
+    return { name: str, hex: str };
+  }
+  const normalized = str.toLowerCase();
+  return { name: str, hex: COLOR_MAP[normalized] || '#95a5a6' };
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function safeImageUrl(value) {
+  try {
+    const url = new URL(String(value || ''), window.location.href);
+    return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+  } catch (_) {
+    return '';
+  }
+}
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const productId = new URLSearchParams(window.location.search).get('id');
+
+let currentProduct = null;
+let selectedSize = "";
+let selectedColor = "";
+let quantity = 1;
+let communesData = [];
+
+async function loadCommunesDataset() {
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/othmanus/algeria-cities/master/json/algeria_cities.json');
+    if (res.ok) {
+      communesData = await res.json();
+    }
+  } catch (e) {
+    console.warn('تعذر تحميل قائمة البلديات التلقائية:', e);
+  }
+}
+
+window.updateCommunes = function() {
+  const wilayaSelect = document.getElementById('cWilaya');
+  const communeWrapper = document.getElementById('communeWrapper');
+  const selectedOption = wilayaSelect.options[wilayaSelect.selectedIndex];
+  const wilayaCode = selectedOption ? selectedOption.dataset.code : '';
+
+  if (!wilayaCode) {
+    communeWrapper.innerHTML = `<select id="cCommune" required><option value="">اختر الولاية أولاً...</option></select>`;
+    return;
+  }
+
+  const filtered = communesData.filter(c => String(c.wilaya_code).padStart(2, '0') === wilayaCode);
+
+  if (filtered.length > 0) {
+    const uniqueNames = [...new Set(filtered.map(c => c.commune_name))].sort((a, b) => a.localeCompare(b, 'ar'));
+    communeWrapper.innerHTML = `
+      <select id="cCommune" required>
+        <option value="">-- اختر البلدية (${uniqueNames.length} بلدية) --</option>
+        ${uniqueNames.map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('')}
+      </select>
+    `;
+  } else {
+    communeWrapper.innerHTML = `<input type="text" id="cCommune" placeholder="اكتب اسم البلدية" required>`;
+  }
+};
+
+window.changeQty = function(delta) {
+  quantity = Math.max(1, Math.min(20, quantity + delta));
+  document.getElementById('qtyVal').textContent = quantity;
+  document.getElementById('sumQtyText').textContent = quantity;
+  updatePriceSummary();
+};
+
+function updatePriceSummary() {
+  if (!currentProduct) return;
+  const unitPrice = Number(currentProduct.price) || 0;
+  const deliveryFee = Number(currentProduct.delivery_price) || 0;
+  const subtotal = unitPrice * quantity;
+  const total = subtotal + deliveryFee;
+
+  document.getElementById('sumSubtotal').textContent = `${subtotal.toLocaleString('ar-DZ')} د.ج`;
+  document.getElementById('sumDelivery').textContent = deliveryFee > 0 ? `${deliveryFee.toLocaleString('ar-DZ')} د.ج` : 'مجاني 🎁';
+  document.getElementById('sumTotal').textContent = `${total.toLocaleString('ar-DZ')} د.ج`;
+}
+
+window.selectGalleryImage = function(el, url) {
+  document.getElementById('mainProductImg').src = url;
+  document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+};
+
+async function loadProduct() {
+  const appDiv = document.getElementById('app');
+  if (!productId) {
+    appDiv.innerHTML = `<div class="success-msg"><h2 style="color:#e74c3c">عذراً</h2><p>رابط المنتج غير صالح.</p></div>`;
+    return;
+  }
+
+  await loadCommunesDataset();
+
+  try {
+    const docSnap = await getDoc(doc(db, 'products', productId));
+    if (!docSnap.exists()) {
+      appDiv.innerHTML = `<div class="success-msg"><h2 style="color:#e74c3c">عذراً</h2><p>هذا المنتج غير موجود أو تم حذفه.</p></div>`;
+      return;
+    }
+
+    currentProduct = docSnap.data();
+
+    let rawImages = [];
+    if (Array.isArray(currentProduct.images) && currentProduct.images.length > 0) {
+      rawImages = currentProduct.images;
+    } else if (currentProduct.image_url) {
+      rawImages = [currentProduct.image_url];
+    }
+    const validImages = rawImages.map(safeImageUrl).filter(Boolean);
+
+    const productSizes = Array.isArray(currentProduct.sizes) && currentProduct.sizes.length ? currentProduct.sizes : [];
+    const productColors = Array.isArray(currentProduct.colors) && currentProduct.colors.length ? currentProduct.colors.map(parseColor) : [];
+
+    if (productSizes.length === 0) selectedSize = 'موحد';
+    if (productColors.length === 0) selectedColor = 'افتراضي';
+
+    const oldPrice = Number(currentProduct.old_price) || 0;
+    const currentPrice = Number(currentProduct.price) || 0;
+    const discountPct = oldPrice > currentPrice ? Math.round(((oldPrice - currentPrice) / oldPrice) * 100) : 0;
+
+    appDiv.innerHTML = `
+      <div class="header-bar">✨ أناقة جزائرية</div>
+      <div class="trust-banner">🚚 توصيل سريع لـ 58 ولاية • 💵 الدفع عند الاستلام</div>
+
+      ${validImages.length > 0 ? `
+        <div class="gallery">
+          <div class="main-img-wrap">
+            <img id="mainProductImg" src="${escapeHTML(validImages[0])}" alt="${escapeHTML(currentProduct.name)}">
+          </div>
+          ${validImages.length > 1 ? `
+            <div class="thumbs">
+              ${validImages.map((img, idx) => `
+                <img src="${escapeHTML(img)}" class="thumb ${idx === 0 ? 'active' : ''}"
+                     onclick="selectGalleryImage(this, '${escapeHTML(img)}')">
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      ` : ''}
+
+      <div class="content">
+        <h1>${escapeHTML(currentProduct.name)}</h1>
+
+        <div class="price-row">
+          <span class="price-current">${currentPrice.toLocaleString('ar-DZ')} د.ج</span>
+          ${oldPrice > currentPrice ? `<span class="price-old">${oldPrice.toLocaleString('ar-DZ')} د.ج</span>` : ''}
+          ${discountPct > 0 ? `<span class="discount-badge">تخفيض ${discountPct}%</span>` : ''}
+        </div>
+
+        ${currentProduct.description ? `<div class="desc">${escapeHTML(currentProduct.description)}</div>` : ''}
+
+        ${productSizes.length > 0 ? `
+          <div class="section-label">
+            <span>اختر المقاس:</span>
+            <span class="selected-hint" id="sizeHint">يرجى التحديد</span>
+          </div>
+          <div class="options" id="sizeOpts">
+            ${productSizes.map(s => `<div class="size-opt" data-val="${escapeHTML(s)}">${escapeHTML(s)}</div>`).join('')}
+          </div>
+        ` : ''}
+
+        ${productColors.length > 0 ? `
+          <div class="section-label">
+            <span>اختر اللون:</span>
+            <span class="selected-hint" id="colorHint">اضغط على دائرة اللون</span>
+          </div>
+          <div class="color-options" id="colorOpts">
+            ${productColors.map(c => `
+              <div class="color-swatch" title="${escapeHTML(c.name)}" data-val="${escapeHTML(c.name)}"
+                   style="background-color:${escapeHTML(c.hex)};"></div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="order-box">
+          <div class="order-box-title">📝 استمارة الطلب السريع</div>
+
+          <div class="field-group">
+            <label>الاسم واللقب *</label>
+            <input type="text" id="cName" placeholder="مثال: محمد بن علي" required>
+          </div>
+
+          <div class="row-2">
+            <div class="field-group">
+              <label>رقم الهاتف *</label>
+              <input type="tel" id="cPhone" placeholder="05 / 06 / 07 ..." maxlength="10" required>
+            </div>
+            <div class="field-group">
+              <label>رقم هاتف آخر (اختياري)</label>
+              <input type="tel" id="cPhone2" placeholder="رقم احتياطي" maxlength="10">
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="field-group">
+              <label>الولاية (58 ولاية) *</label>
+              <select id="cWilaya" onchange="updateCommunes()" required>
+                <option value="">-- اختر الولاية --</option>
+                ${WILAYAS.map(w => `<option value="${escapeHTML(w.name)}" data-code="${w.code}">${escapeHTML(w.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="field-group">
+              <label>البلدية *</label>
+              <div id="communeWrapper">
+                <select id="cCommune" required><option value="">اختر الولاية أولاً...</option></select>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>ملاحظة إضافية (اختياري)</label>
+            <textarea id="cNote" placeholder="مثال: التوصيل للمنزل / المكتب، أو وقت الاتصال المناسب..."></textarea>
+          </div>
+
+          <div class="qty-control">
+            <span style="font-weight:bold; font-size:14px;">الكمية المطلوبة:</span>
+            <div class="qty-btns">
+              <button type="button" class="qty-btn" onclick="changeQty(-1)">-</button>
+              <span class="qty-val" id="qtyVal">1</span>
+              <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-line">
+              <span>سعر المنتج (× <span id="sumQtyText">1</span>):</span>
+              <span id="sumSubtotal">0 د.ج</span>
+            </div>
+            <div class="summary-line">
+              <span>تكلفة التوصيل:</span>
+              <span id="sumDelivery">0 د.ج</span>
+            </div>
+            <div class="summary-total">
+              <span>المبلغ الإجمالي للدفع:</span>
+              <span id="sumTotal">0 د.ج</span>
+            </div>
+          </div>
+
+          <button class="btn-submit" id="submitBtn" onclick="submitOrder()">🛒 تأكيد الطلب الآن</button>
+
+          <div class="guarantees">
+            <div><span>🛡️</span>ضمان الجودة</div>
+            <div><span>📦</span>معاينة قبل الدفع</div>
+            <div><span>⚡</span>تأكيد هاتفي سريع</div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    updatePriceSummary();
+
+    document.querySelectorAll('#sizeOpts .size-opt').forEach(opt => {
+      opt.onclick = () => {
+        document.querySelectorAll('#sizeOpts .size-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedSize = opt.dataset.val;
+        document.getElementById('sizeHint').textContent = `المختار: ${selectedSize}`;
+      };
+    });
+
+    document.querySelectorAll('#colorOpts .color-swatch').forEach(swatch => {
+      swatch.onclick = () => {
+        document.querySelectorAll('#colorOpts .color-swatch').forEach(s => s.classList.remove('selected'));
+        swatch.classList.add('selected');
+        selectedColor = swatch.dataset.val;
+        document.getElementById('colorHint').textContent = `اللون المختار: ${selectedColor}`;
+      };
+    });
+
+  } catch (error) {
+    console.error("خطأ تحميل المنتج:", error);
+    appDiv.innerHTML = `<p style="color:red;text-align:center;padding:40px;">حدث خطأ في الاتصال، يرجى تحديث الصفحة.</p>`;
+  }
+}
+
+window.submitOrder = async function() {
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const phone2 = document.getElementById('cPhone2').value.trim();
+  const wilaya = document.getElementById('cWilaya').value;
+  const communeEl = document.getElementById('cCommune');
+  const commune = communeEl ? communeEl.value.trim() : '';
+  const note = document.getElementById('cNote').value.trim();
+  const btn = document.getElementById('submitBtn');
+
+  if (!selectedSize) { alert('يرجى اختيار المقاس أولاً.'); return; }
+  if (!selectedColor) { alert('يرجى اختيار اللون أولاً.'); return; }
+  if (!name || !phone || !wilaya || !commune) {
+    alert('يرجى ملء جميع الحقول الإجبارية (الاسم، الهاتف، الولاية، والبلدية).');
+    return;
+  }
+  if (!/^0[567]\d{8}$/.test(phone)) {
+    alert('يرجى إدخال رقم هاتف جزائري صحيح مكوّن من 10 أرقام (يبدأ بـ 05 أو 06 أو 07).');
+    return;
+  }
+  if (phone2 && !/^0[567]\d{8}$/.test(phone2)) {
+    alert('رقم الهاتف الإضافي غير صحيح، يجب أن يتكون من 10 أرقام.');
+    return;
+  }
+
+  const unitPrice = Number(currentProduct.price) || 0;
+  const deliveryFee = Number(currentProduct.delivery_price) || 0;
+  const totalPrice = (unitPrice * quantity) + deliveryFee;
+
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري تسجيل طلبك...';
+
+  try {
+    await addDoc(collection(db, 'orders'), {
+      product_id: productId,
+      product_name: currentProduct.name,
+      unit_price: unitPrice,
+      quantity: quantity,
+      delivery_price: deliveryFee,
+      price: totalPrice,
+      size: selectedSize,
+      color: selectedColor,
+      customer_name: name,
+      customer_phone: phone,
+      customer_phone_2: phone2 || '',
+      wilaya: wilaya,
+      commune: commune,
+      note: note || '',
+      status: 'new',
+      confirmedBy: null,
+      confirmedByName: null,
+      createdAt: serverTimestamp()
+    });
+
+    document.getElementById('app').innerHTML = `
+      <div class="success-msg">
+        <div style="font-size:60px;margin-bottom:15px;">🎉</div>
+        <h2>تم استلام طلبك بنجاح!</h2>
+        <p style="color:#555;margin-top:12px;line-height:1.7;">
+          شكراً لثقتك بنا <b>${escapeHTML(name)}</b>.<br>
+          سيتصل بك فريقنا قريباً على الرقم <b>${escapeHTML(phone)}</b> لتأكيد طلبك.<br>
+          المبلغ الإجمالي عند الاستلام: <b style="color:#e74c3c">${totalPrice.toLocaleString('ar-DZ')} د.ج</b>
+        </p>
+      </div>
+    `;
+  } catch (error) {
+    console.error("خطأ إرسال الطلب:", error);
+    alert('حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.');
+    btn.disabled = false;
+    btn.textContent = '🛒 تأكيد الطلب الآن';
+  }
+};
+
+loadProduct();
+</script>
+</body>
+</html>
