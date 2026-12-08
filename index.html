@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أناقة جزائرية | ANAQA-DZ — أزياء فاخرة</title>
+  <meta name="description" content="متجر أناقة جزائرية — أزياء عصرية بتوصيل لجميع الولايات والدفع عند الاستلام">
+  <link rel="icon" href="assets/logo-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/design-system.css">
+  <style>
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(13,24,32,0.92), rgba(20,43,59,0.88)),
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><path d="M0 0h60v60H0z" fill="none"/><path d="M30 5 L35 25 L55 25 L40 37 L45 55 L30 43 L15 55 L20 37 L5 25 L25 25 Z" fill="%23c9a227" opacity="0.04"/></svg>');
+      color: #fff;
+      padding: 48px 16px 40px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 5vw, 36px);
+      font-weight: 800;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+    .hero h1 span { color: var(--gold-400); }
+    .hero p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.8);
+      max-width: 520px;
+      margin: 0 auto 22px;
+      line-height: 1.7;
+    }
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .hero-badge {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(201,162,39,0.35);
+      color: var(--gold-400);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .section {
+      padding: 32px 0 48px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: 20px;
+      color: var(--navy-800);
+      font-weight: 800;
+    }
+    .section-head h2 span {
+      color: var(--gold-500);
+    }
+    .footer {
+      background: var(--navy-900);
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 28px 16px;
+      font-size: 13px;
+    }
+    .footer .brand-line {
+      color: var(--gold-400);
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="index.html" class="brand">
+      <img src="assets/logo-icon.svg" alt="ANAQA-DZ">
+      <div class="brand-text">
+        <span class="en">ANAQA-DZ</span>
+        <span class="ar">أناقة جزائرية</span>
+      </div>
+    </a>
+    <a href="login.html" class="btn btn-sm" style="background:rgba(201,162,39,0.15);color:var(--gold-400);border:1px solid rgba(201,162,39,0.35);">دخول الإدارة</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <h1>أناقة <span>جزائرية</span> تليق بكِ</h1>
+    <p>تشكيلة مختارة من الأزياء الفاخرة — توصيل سريع لـ 58 ولاية · الدفع عند الاستلام · معاينة قبل الدفع</p>
+    <div class="hero-badges">
+      <span class="hero-badge">🚚 توصيل لكل الولايات</span>
+      <span class="hero-badge">💵 الدفع عند الاستلام</span>
+      <span class="hero-badge">🛡️ ضمان الجودة</span>
+    </div>
+  </div>
+</section>
+
+<main class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>منتجاتنا <span>المميزة</span></h2>
+      <span class="text-muted" id="productCount" style="font-size:13px;font-weight:600;"></span>
+    </div>
+    <div id="productsGrid" class="product-grid">
+      <div class="empty-state" style="grid-column:1/-1;">
+        <div class="loading-spinner"></div>
+        <p class="mt-3">جاري تحميل المنتجات...</p>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="brand-line">ANAQA-DZ</div>
+  <div>أناقة جزائرية — أزياء فاخرة بتوصيل موثوق</div>
+  <div style="margin-top:8px;opacity:0.6;">© 2026 جميع الحقوق محفوظة</div>
+</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { firebaseConfig, escapeHTML, safeImageUrl, money } from "./js/firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function loadProducts() {
+  const grid = document.getElementById('productsGrid');
+  const countEl = document.getElementById('productCount');
+  try {
+    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    const products = [];
+    snapshot.forEach(d => {
+      const p = { id: d.id, ...d.data() };
+      // Treat missing active as true (legacy products)
+      if (p.active === false) return;
+      products.push(p);
+    });
+
+    countEl.textContent = products.length ? `${products.length} منتج` : '';
+
+    if (products.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="icon">👗</div>
+          <p>لا توجد منتجات منشورة حالياً.<br>تابعونا قريباً!</p>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = products.map(p => {
+      let img = '';
+      if (Array.isArray(p.images) && p.images.length) img = safeImageUrl(p.images[0]);
+      else if (p.image_url) img = safeImageUrl(p.image_url);
+
+      const price = Number(p.price) || 0;
+      const oldPrice = Number(p.old_price) || 0;
+      const discount = oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
+
+      return `
+        <a href="product.html?id=${escapeHTML(p.id)}" class="product-card">
+          <div class="product-card-img">
+            ${img
+              ? `<img src="${escapeHTML(img)}" alt="${escapeHTML(p.name)}" loading="lazy">`
+              : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:40px;">👗</div>`}
+          </div>
+          <div class="product-card-body">
+            <h3>${escapeHTML(p.name)}</h3>
+            <div class="product-price">
+              <span class="current">${money(price)}</span>
+              ${oldPrice > price ? `<span class="old">${money(oldPrice)}</span>` : ''}
+              ${discount > 0 ? `<span class="badge badge-gold">-${discount}%</span>` : ''}
+            </div>
+          </div>
+        </a>`;
+    }).join('');
+  } catch (err) {
+    console.error(err);
+    grid.innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1;color:var(--danger);">
+        <p>تعذر تحميل المنتجات. تحقق من الاتصال وحاول مرة أخرى.</p>
+      </div>`;
+  }
+}
+
+loadProducts();
+</script>
+</body>
+</html>

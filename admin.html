@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة المدير — أناقة جزائرية | ANAQA-DZ</title>
+  <link rel="icon" href="assets/logo-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/design-system.css">
+  <style>
+    .section { display: none; }
+    .section.active { display: block; }
+    .dynamic-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--r-md); padding: 12px; margin-bottom: 12px;
+    }
+    .dynamic-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-weight: 700; font-size: 13px; color: var(--navy-800);
+    }
+    .img-input-row, .color-input-row {
+      display: flex; gap: 8px; align-items: center; margin-bottom: 8px;
+    }
+    .img-input-row input, .color-input-row input { margin-bottom: 0; }
+    .color-picker-input { width: 46px !important; height: 40px; padding: 2px; cursor: pointer; flex-shrink: 0; }
+    .remove-row-btn {
+      background: var(--danger-bg); color: var(--danger); border: none;
+      width: 36px; height: 38px; border-radius: 8px; cursor: pointer; font-weight: bold; flex-shrink: 0;
+    }
+    .product-item {
+      display: flex; gap: 14px; align-items: flex-start; padding: 14px;
+      border: 1px solid var(--border); border-radius: var(--r-md);
+      margin-bottom: 10px; background: #fff; flex-wrap: wrap;
+    }
+    .product-item img {
+      width: 72px; height: 72px; object-fit: cover; border-radius: 10px;
+      background: var(--ivory-2); flex-shrink: 0;
+    }
+    .product-item-info { flex: 1; min-width: 180px; }
+    .product-item-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .worker-item {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 12px; padding: 14px; border: 1px solid var(--border);
+      border-radius: var(--r-md); margin-bottom: 10px; background: #fff; flex-wrap: wrap;
+    }
+    /* Report professional styles */
+    #reportOutput { padding: 0; border: 0; background: #fff; border-radius: 12px; overflow: visible; }
+    .r-report {
+      --ink: #172b3a; --navy: #142b3b; --gold: #c6a15b; --muted: #64748b;
+      color: var(--ink); background: #fff; font-family: Arial, Tahoma, sans-serif; padding: 22px;
+    }
+    .r-report-header {
+      position: relative; background: linear-gradient(120deg, #142b3b, #203f50);
+      color: #fff; padding: 22px 24px 20px; border-radius: 12px 12px 0 0;
+      border-bottom: 4px solid var(--gold);
+    }
+    .r-brand { display: flex; align-items: center; gap: 11px; }
+    .r-brand-mark {
+      width: 42px; height: 42px; border: 1px solid #d7bd86; border-radius: 10px;
+      display: grid; place-items: center; color: #e4c98e; font-size: 22px; font-weight: 900;
+    }
+    .r-brand-name { font-size: 19px; font-weight: 800; }
+    .r-brand-sub { color: #d7e1e7; font-size: 10px; letter-spacing: 1.5px; margin-top: 3px; direction: ltr; text-align: right; }
+    .r-report-label {
+      position: absolute; left: 24px; top: 27px; border: 1px solid #c6a15b;
+      color: #f0d9a8; padding: 6px 10px; border-radius: 20px; font-size: 11px;
+    }
+    .r-report-header h2 { margin: 23px 0 5px; font-size: 22px; color: #fff; }
+    .r-report-header p { margin: 0; color: #d5e0e6; font-size: 12px; }
+    .r-summary { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 9px; padding: 15px 0; }
+    .r-summary > div {
+      border: 1px solid #dce4e9; border-top: 3px solid var(--gold); border-radius: 8px;
+      padding: 10px 12px; background: #f8fafb; min-width: 0;
+    }
+    .r-summary small { display: block; color: #64748b; font-size: 10px; margin-bottom: 6px; }
+    .r-summary strong { display: block; color: #183447; font-size: 15px; overflow-wrap: anywhere; }
+    .r-worker-block { margin: 14px 0 18px; border: 1px solid #d9e1e6; border-radius: 9px; overflow: hidden; }
+    .r-worker-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: #edf2f5; padding: 10px 14px; border-bottom: 1px solid #d9e1e6;
+    }
+    .r-worker-kicker { font-size: 9px; color: #738391; }
+    .r-worker-head h3 { margin: 3px 0 0; color: #173448; font-size: 15px; }
+    .r-worker-metrics { display: flex; align-items: center; gap: 12px; color: #435766; font-size: 11px; }
+    .r-worker-metrics b { color: #173448; font-size: 13px; }
+    .r-table-wrap { width: 100%; overflow-x: auto; }
+    .r-table { width: 100%; border-collapse: collapse; font-size: 10px; line-height: 1.55; }
+    .r-table thead th {
+      background: #203f50; color: #fff; padding: 9px 6px; font-weight: 700;
+      white-space: nowrap; border-left: 1px solid #496170;
+    }
+    .r-table tbody td {
+      border-bottom: 1px solid #e5eaee; border-left: 1px solid #edf0f2;
+      padding: 8px 6px; vertical-align: middle; text-align: center;
+    }
+    .r-table tbody tr:nth-child(even) { background: #f7f9fa; }
+    .r-num { color: #8b6a2d; font-weight: 800; width: 28px; }
+    .r-product { min-width: 115px; text-align: right !important; }
+    .r-product strong { display: block; color: #173448; }
+    .r-table small { display: block; color: #738391; font-size: 9px; margin-top: 3px; }
+    .r-money { white-space: nowrap; color: #173448; }
+    .r-status {
+      display: inline-block; color: #fff; padding: 3px 7px; border-radius: 4px;
+      font-size: 9px; white-space: nowrap;
+    }
+    .r-date { min-width: 92px; white-space: nowrap; }
+    .r-note { min-width: 90px; max-width: 140px; }
+    .r-center { text-align: center !important; font-weight: 700; }
+    .r-empty {
+      text-align: center; padding: 35px 12px; color: #64748b;
+      border: 1px dashed #cbd5df; border-radius: 8px;
+    }
+    .r-report-footer {
+      display: flex; justify-content: space-between; gap: 10px;
+      border-top: 1px solid #dce4e9; padding-top: 10px; margin-top: 16px;
+      color: #81909b; font-size: 9px;
+    }
+    @media (max-width: 700px) {
+      .r-report { padding: 10px; }
+      .r-report-label { position: static; display: inline-block; margin-top: 12px; }
+      .r-summary { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .r-table { min-width: 1050px; }
+    }
+    @media print {
+      body { background: #fff !important; padding: 0 !important; }
+      .sidebar, .topbar, .no-print, .menu-toggle, .sidebar-overlay { display: none !important; }
+      .main-area { margin: 0 !important; }
+      .section { display: none !important; }
+      #reportsSection { display: block !important; }
+      body.print-report #statsCard { display: none !important; }
+      body.print-stats #reportCard { display: none !important; }
+      .r-report { padding: 0; }
+      .r-table tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="assets/logo-icon.svg" alt="ANAQA-DZ">
+      <div>
+        <div style="font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--gold-400);letter-spacing:1px;">ANAQA-DZ</div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.55);">لوحة المدير</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <button type="button" class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)"><span>📊</span> لوحة المعلومات</button>
+      <button type="button" class="nav-item" data-tab="products" onclick="switchTab('products', this)"><span>📦</span> المنتجات</button>
+      <button type="button" class="nav-item" data-tab="orders" onclick="switchTab('orders', this)"><span>🛒</span> الطلبات</button>
+      <button type="button" class="nav-item" data-tab="workers" onclick="switchTab('workers', this)"><span>👥</span> العمال</button>
+      <button type="button" class="nav-item" data-tab="reports" onclick="switchTab('reports', this)"><span>📄</span> التقارير</button>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="index.html" target="_blank" class="btn btn-sm btn-block" style="background:rgba(201,162,39,0.15);color:var(--gold-400);margin-bottom:8px;">فتح المتجر ↗</a>
+      <button class="btn btn-danger btn-block btn-sm" onclick="logout()">تسجيل الخروج</button>
+    </div>
+  </aside>
+  <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="flex items-center gap-3">
+        <button class="menu-toggle" onclick="openSidebar()">☰</button>
+        <div style="font-weight:700;font-size:15px;color:var(--navy-800);" id="pageTitle">لوحة المعلومات</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);" id="clock"></div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- ========== DASHBOARD ========== -->
+      <div id="dashboardSection" class="section active">
+        <div class="stats-grid mb-4" id="dashStats">
+          <div class="stat-tile"><div class="label">إجمالي الطلبات</div><div class="value" id="dTotal">0</div></div>
+          <div class="stat-tile"><div class="label">جديدة</div><div class="value" id="dNew">0</div></div>
+          <div class="stat-tile"><div class="label">قيد المعالجة</div><div class="value" id="dReviewing">0</div></div>
+          <div class="stat-tile"><div class="label">مؤكدة</div><div class="value" id="dConfirmed">0</div></div>
+          <div class="stat-tile"><div class="label">مُسلّمة</div><div class="value" id="dDelivered">0</div></div>
+          <div class="stat-tile"><div class="label">ملغاة</div><div class="value" id="dCancelled">0</div></div>
+          <div class="stat-tile"><div class="label">قيمة الطلبات</div><div class="value" id="dRevenue" style="font-size:18px;">0</div></div>
+          <div class="stat-tile"><div class="label">المنتجات</div><div class="value" id="dProducts">0</div></div>
+          <div class="stat-tile"><div class="label">العمال</div><div class="value" id="dWorkers">0</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h2 class="card-title">آخر الطلبات</h2>
+            <button class="btn btn-sm btn-outline" onclick="switchTab('orders', document.querySelector('[data-tab=orders]'))">عرض الكل</button>
+          </div>
+          <div id="dashRecentOrders"><div class="empty-state">جاري التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- ========== PRODUCTS ========== -->
+      <div id="productsSection" class="section">
+        <div class="card mb-4">
+          <div class="card-header"><h2 class="card-title" id="productFormTitle">➕ نشر منتج جديد</h2></div>
+          <input type="hidden" id="editProductId">
+          <div class="form-group">
+            <label>اسم المنتج *</label>
+            <input type="text" id="pName" class="form-control" placeholder="مثال: طقم كتان فاخر 3 قطع">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>السعر (د.ج) *</label>
+              <input type="number" id="pPrice" class="form-control" placeholder="السعر">
+            </div>
+            <div class="form-group">
+              <label>السعر القديم (اختياري)</label>
+              <input type="number" id="pOldPrice" class="form-control" placeholder="قبل التخفيض">
+            </div>
+            <div class="form-group">
+              <label>سعر التوصيل (د.ج)</label>
+              <input type="number" id="pDelivery" class="form-control" placeholder="0 للمجاني">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>الوصف</label>
+            <textarea id="pDesc" class="form-control" placeholder="وصف المنتج ومميزاته..."></textarea>
+          </div>
+
+          <div class="dynamic-box">
+            <div class="dynamic-header">
+              <span>🖼️ صور المنتج</span>
+              <button type="button" class="btn btn-sm btn-success" onclick="addImageField()">+ إضافة صورة</button>
+            </div>
+            <div id="imagesContainer"></div>
+          </div>
+
+          <div class="dynamic-box">
+            <div class="dynamic-header">
+              <span>🎨 الألوان (تظهر كدوائر للزبون)</span>
+              <button type="button" class="btn btn-sm btn-success" onclick="addColorField()">+ إضافة لون</button>
+            </div>
+            <div id="colorsContainer"></div>
+          </div>
+
+          <div class="form-group">
+            <label>المقاسات (مفصولة بفاصلة)</label>
+            <input type="text" id="pSizes" class="form-control" placeholder="S, M, L, XL أو 38, 40, 42">
+          </div>
+
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" id="pActive" checked style="width:18px;height:18px;">
+              منتج منشور (ظاهر للزبائن)
+            </label>
+          </div>
+
+          <div class="flex gap-2" style="flex-wrap:wrap;">
+            <button class="btn btn-primary" id="addProductBtn" onclick="saveProduct()" style="flex:1;">نشر المنتج</button>
+            <button class="btn btn-outline hidden" id="cancelEditBtn" onclick="resetProductForm()">إلغاء التعديل</button>
+          </div>
+          <p id="productMsg" class="msg"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">📋 المنتجات المنشورة</h2>
+            <button class="btn btn-sm btn-outline" onclick="loadProducts()">🔄</button>
+          </div>
+          <div id="productsList"><div class="empty-state">جاري التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- ========== ORDERS ========== -->
+      <div id="ordersSection" class="section">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🛒 إدارة الطلبات</h2>
+            <button class="btn btn-sm btn-outline" onclick="loadOrders()">🔄 تحديث</button>
+          </div>
+
+          <div class="filter-bar">
+            <button class="filter-chip active" onclick="setOrderFilter('all', this)">الكل <span class="count" id="cntAll">0</span></button>
+            <button class="filter-chip" onclick="setOrderFilter('new', this)">جديدة <span class="count" id="cntNew">0</span></button>
+            <button class="filter-chip" onclick="setOrderFilter('reviewing', this)">قيد المعالجة <span class="count" id="cntReviewing">0</span></button>
+            <button class="filter-chip" onclick="setOrderFilter('confirmed', this)">مؤكدة <span class="count" id="cntConfirmed">0</span></button>
+            <button class="filter-chip" onclick="setOrderFilter('delivered', this)">مُسلّمة <span class="count" id="cntDelivered">0</span></button>
+            <button class="filter-chip" onclick="setOrderFilter('cancelled', this)">ملغاة <span class="count" id="cntCancelled">0</span></button>
+          </div>
+
+          <div class="form-row mb-3">
+            <input type="search" id="orderSearch" class="form-control" placeholder="بحث: اسم، هاتف، ولاية، منتج، رقم طلب..." oninput="renderOrders()">
+            <select id="orderWorkerFilter" class="form-control" onchange="renderOrders()">
+              <option value="all">كل العمال</option>
+            </select>
+          </div>
+
+          <div id="ordersList"><div class="empty-state">جاري التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- ========== WORKERS ========== -->
+      <div id="workersSection" class="section">
+        <div class="card mb-4">
+          <div class="card-header"><h2 class="card-title">➕ إضافة عامل جديد</h2></div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>اسم المستخدم *</label>
+              <input type="text" id="wUser" class="form-control" placeholder="بدون مسافات">
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور * (6 أحرف على الأقل)</label>
+              <input type="password" id="wPass" class="form-control" placeholder="كلمة المرور">
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" id="addWorkerBtn" onclick="addWorker()">إنشاء حساب العامل</button>
+          <p id="workerMsg" class="msg"></p>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">👥 قائمة العمال</h2>
+            <button class="btn btn-sm btn-outline" onclick="loadWorkers()">🔄</button>
+          </div>
+          <div id="workersList"><div class="empty-state">جاري التحميل...</div></div>
+        </div>
+      </div>
+
+      <!-- ========== REPORTS ========== -->
+      <div id="reportsSection" class="section">
+        <div class="card mb-4" id="reportCard">
+          <div class="card-header no-print"><h2 class="card-title">📄 تقارير الطلبات</h2></div>
+          <div class="form-row no-print mb-3" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
+            <div class="form-group">
+              <label>نوع التقرير</label>
+              <select id="reportType" class="form-control" onchange="buildReport()">
+                <option value="assigned">الطلبات المستلمة من العمال</option>
+                <option value="delivered">الطلبات المسلّمة للزبائن</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>العامل</label>
+              <select id="reportWorker" class="form-control" onchange="buildReport()">
+                <option value="all">كل العمال</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الحالة</label>
+              <select id="reportStatus" class="form-control" onchange="buildReport()">
+                <option value="all">كل الحالات</option>
+                <option value="new">جديدة</option>
+                <option value="reviewing">قيد المعالجة</option>
+                <option value="confirmed">مؤكدة</option>
+                <option value="delivered">تم التسليم</option>
+                <option value="cancelled">ملغاة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>الفترة</label>
+              <select id="reportPeriod" class="form-control" onchange="toggleReportDate();buildReport()">
+                <option value="all">كل الفترات</option>
+                <option value="day">يوم</option>
+                <option value="week">أسبوع</option>
+                <option value="month">شهر</option>
+                <option value="year">سنة</option>
+              </select>
+            </div>
+            <div class="form-group" id="reportDateWrap">
+              <label>التاريخ</label>
+              <input id="reportDate" type="date" class="form-control" onchange="buildReport()">
+            </div>
+          </div>
+          <div class="flex gap-2 no-print mb-3" style="flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="exportReportImage()">🖼️ تصدير صورة</button>
+            <button class="btn btn-outline btn-sm" onclick="printReport()">📑 طباعة / PDF</button>
+            <button class="btn btn-ghost btn-sm" onclick="buildReport()">🔄 تحديث</button>
+          </div>
+          <div id="reportOutput"><div class="empty-state">اختر خيارات التقرير لعرض النتائج.</div></div>
+        </div>
+
+        <div class="card" id="statsCard">
+          <div class="card-header no-print"><h2 class="card-title">📈 إحصائيات وضعية الطلبات</h2></div>
+          <div class="form-row no-print mb-3" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr));">
+            <div class="form-group">
+              <label>الفترة الإحصائية</label>
+              <select id="statsPeriod" class="form-control" onchange="toggleStatsDate();buildStats()">
+                <option value="day">يومي</option>
+                <option value="week">أسبوعي</option>
+                <option value="month" selected>شهري</option>
+                <option value="year">سنوي</option>
+              </select>
+            </div>
+            <div class="form-group" id="statsDateWrap">
+              <label>اختيار التاريخ</label>
+              <input id="statsDate" type="date" class="form-control" onchange="buildStats()">
+            </div>
+          </div>
+          <div class="flex gap-2 no-print mb-3" style="flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="exportStatsImage()">🖼️ تصدير صورة</button>
+            <button class="btn btn-outline btn-sm" onclick="printStats()">📑 طباعة / PDF</button>
+          </div>
+          <div id="statsOutput"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getAuth, onAuthStateChanged, signOut,
+  createUserWithEmailAndPassword, deleteUser
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getFirestore, collection, addDoc, getDocs, doc, getDoc, setDoc,
+  updateDoc, deleteDoc, query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  firebaseConfig, escapeHTML, safeImageUrl, money, dateText, asDate,
+  STATUS_LABELS, STATUS_BADGE, STATUS_BORDER, periodBounds, inBounds, parseColor
+} from "./js/firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let currentAdminUid = null;
+let allOrders = [];
+let allWorkers = [];
+let allProducts = [];
+let currentOrderFilter = 'all';
+
+const TITLES = {
+  dashboard: 'لوحة المعلومات',
+  products: 'إدارة المنتجات',
+  orders: 'إدارة الطلبات',
+  workers: 'إدارة العمال',
+  reports: 'التقارير والإحصائيات'
+};
+
+window.openSidebar = () => {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+};
+window.closeSidebar = () => {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+};
+
+window.switchTab = function(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById(name + 'Section').classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    const b = document.querySelector(`[data-tab="${name}"]`);
+    if (b) b.classList.add('active');
+  }
+  document.getElementById('pageTitle').textContent = TITLES[name] || name;
+  closeSidebar();
+  if (name === 'reports') { buildReport(); buildStats(); }
+  if (name === 'dashboard') refreshDashboard();
+};
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) { window.location.href = 'login.html'; return; }
+  const userDoc = await getDoc(doc(db, 'users', user.uid));
+  if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+    await signOut(auth);
+    window.location.href = 'login.html';
+    return;
+  }
+  currentAdminUid = user.uid;
+  await Promise.all([loadProducts(), loadOrders(), loadWorkers()]);
+  refreshDashboard();
+  buildStats();
+});
+
+window.logout = async () => { await signOut(auth); window.location.href = 'login.html'; };
+
+setInterval(() => {
+  const el = document.getElementById('clock');
+  if (el) el.textContent = new Date().toLocaleString('ar-DZ');
+}, 1000);
+
+/* ========== PRODUCTS ========== */
+window.addImageField = function(value = '') {
+  const container = document.getElementById('imagesContainer');
+  const row = document.createElement('div');
+  row.className = 'img-input-row';
+  row.innerHTML = `
+    <input type="url" class="form-control product-img-url" placeholder="رابط الصورة (https://...)" value="${escapeHTML(value)}">
+    <button type="button" class="remove-row-btn" onclick="this.parentElement.remove()">×</button>`;
+  container.appendChild(row);
+};
+
+window.addColorField = function(name = '', hex = '#8e44ad') {
+  const container = document.getElementById('colorsContainer');
+  const row = document.createElement('div');
+  row.className = 'color-input-row';
+  row.innerHTML = `
+    <input type="text" class="form-control color-name-input" placeholder="اسم اللون" value="${escapeHTML(name)}">
+    <input type="color" class="color-picker-input" value="${escapeHTML(hex)}">
+    <button type="button" class="remove-row-btn" onclick="this.parentElement.remove()">×</button>`;
+  container.appendChild(row);
+};
+
+function resetProductForm() {
+  document.getElementById('editProductId').value = '';
+  document.getElementById('pName').value = '';
+  document.getElementById('pPrice').value = '';
+  document.getElementById('pOldPrice').value = '';
+  document.getElementById('pDelivery').value = '';
+  document.getElementById('pDesc').value = '';
+  document.getElementById('pSizes').value = '';
+  document.getElementById('pActive').checked = true;
+  document.getElementById('imagesContainer').innerHTML = '';
+  document.getElementById('colorsContainer').innerHTML = '';
+  document.getElementById('productFormTitle').textContent = '➕ نشر منتج جديد';
+  document.getElementById('addProductBtn').textContent = 'نشر المنتج';
+  document.getElementById('cancelEditBtn').classList.add('hidden');
+  document.getElementById('productMsg').textContent = '';
+  addImageField();
+  addColorField();
+}
+window.resetProductForm = resetProductForm;
+
+window.saveProduct = async function() {
+  const btn = document.getElementById('addProductBtn');
+  const msg = document.getElementById('productMsg');
+  const editId = document.getElementById('editProductId').value;
+
+  const name = document.getElementById('pName').value.trim();
+  const price = Number(document.getElementById('pPrice').value);
+  const oldPrice = Number(document.getElementById('pOldPrice').value) || null;
+  const deliveryPrice = Number(document.getElementById('pDelivery').value) || 0;
+  const desc = document.getElementById('pDesc').value.trim();
+  const active = document.getElementById('pActive').checked;
+
+  const images = Array.from(document.querySelectorAll('.product-img-url'))
+    .map(i => i.value.trim()).filter(Boolean);
+  const colors = Array.from(document.querySelectorAll('.color-input-row'))
+    .map(row => {
+      const cName = row.querySelector('.color-name-input').value.trim();
+      const cHex = row.querySelector('.color-picker-input').value;
+      return cName ? `${cName}:${cHex}` : null;
+    }).filter(Boolean);
+  const sizes = document.getElementById('pSizes').value.split(',').map(s => s.trim()).filter(Boolean);
+
+  if (!name || !price || images.length === 0) {
+    msg.className = 'msg error';
+    msg.textContent = 'الرجاء إدخال اسم المنتج، السعر، وصورة واحدة على الأقل.';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = editId ? 'جاري التحديث...' : 'جاري النشر...';
+  msg.textContent = '';
+
+  const data = {
+    name, price, old_price: oldPrice, delivery_price: deliveryPrice,
+    description: desc, image_url: images[0], images, colors, sizes, active
+  };
+
+  try {
+    if (editId) {
+      await updateDoc(doc(db, 'products', editId), data);
+      msg.className = 'msg success';
+      msg.textContent = '✅ تم تحديث المنتج بنجاح!';
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(collection(db, 'products'), data);
+      msg.className = 'msg success';
+      msg.textContent = '✅ تم نشر المنتج بنجاح!';
+    }
+    resetProductForm();
+    await loadProducts();
+    refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    msg.className = 'msg error';
+    msg.textContent = 'حدث خطأ أثناء الحفظ.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = document.getElementById('editProductId').value ? 'حفظ التعديلات' : 'نشر المنتج';
+  }
+};
+
+window.editProduct = function(id) {
+  const p = allProducts.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('editProductId').value = id;
+  document.getElementById('pName').value = p.name || '';
+  document.getElementById('pPrice').value = p.price || '';
+  document.getElementById('pOldPrice').value = p.old_price || '';
+  document.getElementById('pDelivery').value = p.delivery_price ?? 0;
+  document.getElementById('pDesc').value = p.description || '';
+  document.getElementById('pSizes').value = (p.sizes || []).join(', ');
+  document.getElementById('pActive').checked = p.active !== false;
+
+  document.getElementById('imagesContainer').innerHTML = '';
+  const imgs = (Array.isArray(p.images) && p.images.length) ? p.images : (p.image_url ? [p.image_url] : []);
+  if (imgs.length) imgs.forEach(u => addImageField(u));
+  else addImageField();
+
+  document.getElementById('colorsContainer').innerHTML = '';
+  if (Array.isArray(p.colors) && p.colors.length) {
+    p.colors.forEach(c => {
+      const parsed = parseColor(c);
+      addColorField(parsed.name, parsed.hex);
+    });
+  } else addColorField();
+
+  document.getElementById('productFormTitle').textContent = '✏️ تعديل المنتج';
+  document.getElementById('addProductBtn').textContent = 'حفظ التعديلات';
+  document.getElementById('cancelEditBtn').classList.remove('hidden');
+  document.getElementById('productMsg').textContent = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
+window.toggleProductActive = async function(id, active) {
+  try {
+    await updateDoc(doc(db, 'products', id), { active });
+    await loadProducts();
+    refreshDashboard();
+  } catch (e) {
+    alert('تعذر تحديث حالة النشر.');
+  }
+};
+
+window.copyProductLink = function(id) {
+  const url = `${location.origin}${location.pathname.replace(/admin\.html.*/, '')}product.html?id=${id}`;
+  navigator.clipboard.writeText(url).then(() => alert('تم نسخ الرابط!')).catch(() => {
+    prompt('انسخ الرابط:', url);
+  });
+};
+
+window.deleteProduct = async function(id) {
+  if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+  try {
+    await deleteDoc(doc(db, 'products', id));
+    await loadProducts();
+    refreshDashboard();
+  } catch (e) {
+    alert('حدث خطأ أثناء الحذف.');
+  }
+};
+
+window.loadProducts = async function() {
+  const list = document.getElementById('productsList');
+  try {
+    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    allProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+
+    if (allProducts.length === 0) {
+      list.innerHTML = '<div class="empty-state">لا توجد منتجات بعد.</div>';
+      return;
+    }
+
+    list.innerHTML = allProducts.map(p => {
+      let img = '';
+      if (Array.isArray(p.images) && p.images.length) img = safeImageUrl(p.images[0]);
+      else if (p.image_url) img = safeImageUrl(p.image_url);
+      const isActive = p.active !== false;
+
+      return `
+        <div class="product-item">
+          ${img ? `<img src="${escapeHTML(img)}" alt="">` : '<div style="width:72px;height:72px;background:#f0f0f0;border-radius:10px;display:grid;place-items:center;">👗</div>'}
+          <div class="product-item-info">
+            <div style="font-weight:700;font-size:15px;margin-bottom:4px;">
+              ${escapeHTML(p.name)}
+              <span style="color:var(--danger);">${money(p.price)}</span>
+              ${!isActive ? '<span class="badge badge-cancelled">غير منشور</span>' : '<span class="badge badge-confirmed">منشور</span>'}
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              التوصيل: ${money(p.delivery_price || 0)} · المقاسات: ${(p.sizes || []).join(', ') || '—'}
+            </div>
+          </div>
+          <div class="product-item-actions">
+            <button class="btn btn-sm btn-outline" onclick="editProduct('${escapeHTML(p.id)}')">تعديل</button>
+            <button class="btn btn-sm btn-outline" onclick="copyProductLink('${escapeHTML(p.id)}')">نسخ الرابط</button>
+            <a class="btn btn-sm btn-ghost" href="product.html?id=${escapeHTML(p.id)}" target="_blank">معاينة</a>
+            <button class="btn btn-sm ${isActive ? 'btn-outline' : 'btn-success'}" onclick="toggleProductActive('${escapeHTML(p.id)}', ${!isActive})">
+              ${isActive ? 'إلغاء النشر' : 'نشر'}
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="deleteProduct('${escapeHTML(p.id)}')">حذف</button>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = '<div class="empty-state" style="color:var(--danger)">خطأ في تحميل المنتجات.</div>';
+  }
+};
+
+/* ========== ORDERS ========== */
+window.loadOrders = async function() {
+  const list = document.getElementById('ordersList');
+  list.innerHTML = '<div class="empty-state"><div class="loading-spinner"></div></div>';
+  try {
+    const q = query(collection(db, 'orders'), orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    allOrders = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+    updateOrderCounts();
+    renderOrders();
+    refreshDashboard();
+  } catch (e) {
+    console.error(e);
+    list.innerHTML = '<div class="empty-state" style="color:var(--danger)">خطأ في تحميل الطلبات.</div>';
+  }
+};
+
+function updateOrderCounts() {
+  const c = {
+    all: allOrders.length,
+    new: allOrders.filter(o => (o.status || 'new') === 'new').length,
+    reviewing: allOrders.filter(o => o.status === 'reviewing').length,
+    confirmed: allOrders.filter(o => o.status === 'confirmed').length,
+    delivered: allOrders.filter(o => o.status === 'delivered').length,
+    cancelled: allOrders.filter(o => o.status === 'cancelled').length
+  };
+  ['All','New','Reviewing','Confirmed','Delivered','Cancelled'].forEach(k => {
+    const el = document.getElementById('cnt' + k);
+    if (el) el.textContent = c[k.toLowerCase()] ?? 0;
+  });
+}
+
+window.setOrderFilter = function(status, btn) {
+  currentOrderFilter = status;
+  document.querySelectorAll('#ordersSection .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderOrders();
+};
+
+window.renderOrders = function() {
+  const list = document.getElementById('ordersList');
+  const search = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
+  const workerF = document.getElementById('orderWorkerFilter')?.value || 'all';
+
+  let filtered = currentOrderFilter === 'all'
+    ? [...allOrders]
+    : allOrders.filter(o => (o.status || 'new') === currentOrderFilter);
+
+  if (workerF !== 'all') {
+    filtered = filtered.filter(o => o.assignedTo === workerF);
+  }
+  if (search) {
+    filtered = filtered.filter(o => {
+      const hay = [o.customer_name, o.customer_phone, o.customer_phone_2, o.wilaya, o.commune, o.product_name, o.id, o.note].join(' ').toLowerCase();
+      return hay.includes(search);
+    });
+  }
+
+  if (filtered.length === 0) {
+    list.innerHTML = '<div class="empty-state"><div class="icon">📭</div><p>لا توجد طلبات مطابقة.</p></div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(o => {
+    const st = o.status || 'new';
+    return `
+      <div class="order-card ${STATUS_BORDER[st] || STATUS_BORDER.new}">
+        <div class="order-card-top">
+          <div>
+            <strong style="font-size:15px;">${escapeHTML(o.product_name)}</strong>
+            <span style="color:var(--danger);font-weight:800;margin-right:6px;">(${money(o.price)})</span>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">#${escapeHTML(o.id.slice(0, 8))}…</div>
+          </div>
+          <span class="badge ${STATUS_BADGE[st] || STATUS_BADGE.new}">${STATUS_LABELS[st] || st}</span>
+        </div>
+        <div class="order-meta">
+          👤 <b>${escapeHTML(o.customer_name)}</b> |
+          📞 <a href="tel:${escapeHTML(o.customer_phone)}"><b>${escapeHTML(o.customer_phone)}</b></a>
+          ${o.customer_phone_2 ? ` | ${escapeHTML(o.customer_phone_2)}` : ''}
+        </div>
+        <div class="order-meta">📍 <b>${escapeHTML(o.wilaya)}</b> — <b>${escapeHTML(o.commune || '—')}</b></div>
+        <div class="order-meta">🎨 ${escapeHTML(o.color)} | 📏 ${escapeHTML(o.size)} | 📦 ×${escapeHTML(o.quantity || 1)}</div>
+        ${o.note ? `<div class="order-meta" style="background:#fef9e7;padding:6px 10px;border-radius:6px;">📝 ${escapeHTML(o.note)}</div>` : ''}
+        <div class="order-meta" style="font-size:12px;color:var(--muted);">
+          🕒 ${dateText(o.createdAt)}
+          ${o.assignedToName ? ` • العامل: <b>${escapeHTML(o.assignedToName)}</b>` : ''}
+          ${o.confirmedByName ? ` • تأكيد: ${escapeHTML(o.confirmedByName)}` : ''}
+        </div>
+        <div class="order-actions">
+          <select class="form-control" style="width:auto;min-width:150px;padding:8px;margin:0;"
+                  onchange="changeOrderStatus('${escapeHTML(o.id)}', this.value)">
+            <option value="new" ${st==='new'?'selected':''}>🆕 جديد</option>
+            <option value="reviewing" ${st==='reviewing'?'selected':''}>⏳ قيد المعالجة</option>
+            <option value="confirmed" ${st==='confirmed'?'selected':''}>✅ مؤكد</option>
+            <option value="delivered" ${st==='delivered'?'selected':''}>📦 تم التسليم</option>
+            <option value="cancelled" ${st==='cancelled'?'selected':''}>❌ ملغى</option>
+          </select>
+          <button class="btn btn-sm btn-danger" onclick="deleteOrder('${escapeHTML(o.id)}')">🗑️ حذف</button>
+        </div>
+      </div>`;
+  }).join('');
+};
+
+window.changeOrderStatus = async function(orderId, newStatus) {
+  try {
+    const updateData = { status: newStatus };
+    if (newStatus === 'confirmed') {
+      updateData.confirmedBy = currentAdminUid;
+      updateData.confirmedByName = 'المدير';
+    }
+    if (newStatus === 'delivered') {
+      updateData.deliveredBy = currentAdminUid;
+      updateData.deliveredByName = 'المدير';
+      updateData.deliveredAt = serverTimestamp();
+    }
+    await updateDoc(doc(db, 'orders', orderId), updateData);
+    await loadOrders();
+    await loadWorkers();
+    buildReport(); buildStats();
+  } catch (e) {
+    console.error(e);
+    alert('تعذر تحديث حالة الطلب.');
+  }
+};
+
+window.deleteOrder = async function(orderId) {
+  if (!confirm('هل أنت متأكد من حذف هذا الطلب نهائياً؟')) return;
+  try {
+    await deleteDoc(doc(db, 'orders', orderId));
+    await loadOrders();
+    loadWorkers();
+  } catch (e) {
+    alert('حدث خطأ أثناء الحذف.');
+  }
+};
+
+/* ========== WORKERS ========== */
+window.addWorker = async function() {
+  const btn = document.getElementById('addWorkerBtn');
+  const msg = document.getElementById('workerMsg');
+  const username = document.getElementById('wUser').value.trim().toLowerCase().replace(/\s+/g, '');
+  const password = document.getElementById('wPass').value;
+
+  if (!username || !password) {
+    msg.className = 'msg error'; msg.textContent = 'يرجى ملء جميع الحقول.'; return;
+  }
+  if (password.length < 6) {
+    msg.className = 'msg error'; msg.textContent = 'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'; return;
+  }
+
+  const internalEmail = `${username}@anaqa-dz.internal`;
+  btn.disabled = true; btn.textContent = 'جاري الإنشاء...'; msg.textContent = '';
+
+  try {
+    const secondaryApp = initializeApp(firebaseConfig, `Secondary-${Date.now()}`);
+    const secondaryAuth = getAuth(secondaryApp);
+    let userCred = null;
+    try {
+      userCred = await createUserWithEmailAndPassword(secondaryAuth, internalEmail, password);
+      await setDoc(doc(db, 'users', userCred.user.uid), {
+        username,
+        role: 'worker',
+        uid: userCred.user.uid,
+        createdBy: currentAdminUid,
+        createdAt: serverTimestamp()
+      });
+    } catch (creationError) {
+      if (userCred?.user) {
+        try { await deleteUser(userCred.user); } catch (_) {}
+      }
+      throw creationError;
+    } finally {
+      try { if (secondaryAuth.currentUser) await signOut(secondaryAuth); } catch (_) {}
+      try { await deleteApp(secondaryApp); } catch (_) {}
+    }
+
+    msg.className = 'msg success';
+    msg.textContent = '✅ تم إنشاء حساب العامل بنجاح!';
+    document.getElementById('wUser').value = '';
+    document.getElementById('wPass').value = '';
+    loadWorkers();
+    refreshDashboard();
+  } catch (error) {
+    msg.className = 'msg error';
+    msg.textContent = error.code === 'auth/email-already-in-use'
+      ? 'اسم المستخدم هذا مستعمل مسبقاً.'
+      : 'حدث خطأ أثناء إنشاء الحساب.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'إنشاء حساب العامل';
+  }
+};
+
+window.loadWorkers = async function() {
+  const list = document.getElementById('workersList');
+  try {
+    const snapshot = await getDocs(collection(db, 'users'));
+    const workers = [];
+    snapshot.forEach(d => {
+      const u = d.data();
+      if (u.role === 'worker') workers.push({ id: d.id, ...u });
+    });
+    allWorkers = workers;
+
+    // Update selects
+    const opts = '<option value="all">كل العمال</option>' +
+      workers.map(w => `<option value="${escapeHTML(w.uid || w.id)}">${escapeHTML(w.username || 'عامل')}</option>`).join('');
+    const reportWorker = document.getElementById('reportWorker');
+    const orderWorker = document.getElementById('orderWorkerFilter');
+    if (reportWorker) {
+      const old = reportWorker.value;
+      reportWorker.innerHTML = opts;
+      if ([...reportWorker.options].some(o => o.value === old)) reportWorker.value = old;
+    }
+    if (orderWorker) {
+      const old = orderWorker.value;
+      orderWorker.innerHTML = opts;
+      if ([...orderWorker.options].some(o => o.value === old)) orderWorker.value = old;
+    }
+
+    if (workers.length === 0) {
+      list.innerHTML = '<div class="empty-state">لا يوجد عمال مضافون حالياً.</div>';
+      return;
+    }
+
+    list.innerHTML = workers.map(w => {
+      const uid = w.uid || w.id;
+      const assigned = allOrders.filter(o => o.assignedTo === uid).length;
+      const confirmed = allOrders.filter(o => o.confirmedBy === uid || (o.status === 'confirmed' && o.assignedTo === uid)).length;
+      const delivered = allOrders.filter(o => o.deliveredBy === uid || (o.status === 'delivered' && o.assignedTo === uid)).length;
+
+      return `
+        <div class="worker-item">
+          <div>
+            <div style="font-weight:700;font-size:16px;">👤 ${escapeHTML(w.username)}</div>
+            <div style="font-size:12px;color:var(--muted);">حساب عامل نشط</div>
+          </div>
+          <div class="flex gap-2" style="flex-wrap:wrap;">
+            <span class="badge badge-navy">استلم: ${assigned}</span>
+            <span class="badge badge-confirmed">أكد: ${confirmed}</span>
+            <span class="badge badge-delivered">سلّم: ${delivered}</span>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (e) {
+    list.innerHTML = '<div class="empty-state" style="color:var(--danger)">تعذر تحميل العمال.</div>';
+  }
+};
+
+/* ========== DASHBOARD ========== */
+function refreshDashboard() {
+  const c = {
+    total: allOrders.length,
+    new: allOrders.filter(o => (o.status || 'new') === 'new').length,
+    reviewing: allOrders.filter(o => o.status === 'reviewing').length,
+    confirmed: allOrders.filter(o => o.status === 'confirmed').length,
+    delivered: allOrders.filter(o => o.status === 'delivered').length,
+    cancelled: allOrders.filter(o => o.status === 'cancelled').length,
+    revenue: allOrders.reduce((s, o) => s + Number(o.price || 0), 0)
+  };
+  document.getElementById('dTotal').textContent = c.total;
+  document.getElementById('dNew').textContent = c.new;
+  document.getElementById('dReviewing').textContent = c.reviewing;
+  document.getElementById('dConfirmed').textContent = c.confirmed;
+  document.getElementById('dDelivered').textContent = c.delivered;
+  document.getElementById('dCancelled').textContent = c.cancelled;
+  document.getElementById('dRevenue').textContent = money(c.revenue);
+  document.getElementById('dProducts').textContent = allProducts.length;
+  document.getElementById('dWorkers').textContent = allWorkers.length;
+
+  const recent = allOrders.slice(0, 5);
+  const box = document.getElementById('dashRecentOrders');
+  if (!recent.length) {
+    box.innerHTML = '<div class="empty-state">لا توجد طلبات بعد.</div>';
+    return;
+  }
+  box.innerHTML = recent.map(o => {
+    const st = o.status || 'new';
+    return `
+      <div class="order-card ${STATUS_BORDER[st]}" style="margin-bottom:8px;padding:12px;">
+        <div class="flex justify-between items-center gap-2" style="flex-wrap:wrap;">
+          <div>
+            <b>${escapeHTML(o.product_name)}</b> — ${escapeHTML(o.customer_name)}
+            <div style="font-size:12px;color:var(--muted);">${dateText(o.createdAt)}</div>
+          </div>
+          <span class="badge ${STATUS_BADGE[st]}">${STATUS_LABELS[st]}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ========== REPORTS ========== */
+window.toggleReportDate = function() {
+  const p = document.getElementById('reportPeriod').value;
+  const i = document.getElementById('reportDate');
+  i.type = p === 'month' ? 'month' : p === 'year' ? 'number' : 'date';
+  if (p === 'year' && !i.value) i.value = new Date().getFullYear();
+  if (p !== 'year' && !i.value) i.value = new Date().toISOString().slice(0, 10);
+};
+window.toggleStatsDate = function() {
+  const p = document.getElementById('statsPeriod').value;
+  const i = document.getElementById('statsDate');
+  i.type = p === 'month' ? 'month' : p === 'year' ? 'number' : 'date';
+  if (p === 'year' && !i.value) i.value = new Date().getFullYear();
+  if (p !== 'year' && !i.value) i.value = new Date().toISOString().slice(0, 10);
+};
+
+function selectedBounds(prefix) {
+  const p = document.getElementById(prefix + 'Period').value;
+  let raw = document.getElementById(prefix === 'report' ? 'reportDate' : 'statsDate').value;
+  if (p === 'month' && raw && raw.length === 7) raw += '-01';
+  if (p === 'year' && raw) raw = String(raw).slice(0, 4) + '-06-15';
+  return periodBounds(p, raw);
+}
+
+function reportOrderTime(o, type) {
+  return type === 'delivered' ? (o.deliveredAt || o.createdAt) : (o.assignedAt || o.createdAt);
+}
+
+window.buildReport = function() {
+  const type = document.getElementById('reportType').value;
+  const worker = document.getElementById('reportWorker').value;
+  const status = document.getElementById('reportStatus').value;
+  const bounds = selectedBounds('report');
+
+  let rows = allOrders.filter(o =>
+    type === 'delivered' ? (!!o.deliveredAt || o.status === 'delivered') : !!o.assignedTo
+  );
+  if (worker !== 'all') {
+    rows = rows.filter(o =>
+      type === 'delivered'
+        ? (o.assignedTo === worker || o.deliveredBy === worker)
+        : o.assignedTo === worker
+    );
+  }
+  if (status !== 'all') rows = rows.filter(o => (o.status || 'new') === status);
+  rows = rows.filter(o => inBounds(reportOrderTime(o, type), bounds));
+  rows.sort((a, b) => (asDate(reportOrderTime(b, type))?.getTime() || 0) - (asDate(reportOrderTime(a, type))?.getTime() || 0));
+
+  const title = type === 'delivered' ? 'تقرير الطلبات المسلّمة للزبائن' : 'تقرير الطلبات المستلمة من طرف العمال';
+  const workerName = id => {
+    const w = allWorkers.find(x => (x.uid || x.id) === id);
+    return w?.username || 'غير معروف';
+  };
+
+  const grouped = new Map();
+  rows.forEach(o => {
+    const key = o.assignedTo || o.deliveredBy || 'unknown';
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(o);
+  });
+
+  const statusColor = {
+    new: '#2563eb', reviewing: '#b7791f', confirmed: '#15803d',
+    delivered: '#0f766e', cancelled: '#6b7280'
+  };
+
+  let serial = 0;
+  const groupsHTML = [...grouped.entries()].map(([id, items]) => {
+    const workerLabel = items[0].assignedToName || items[0].deliveredByName || workerName(id);
+    const total = items.reduce((sum, o) => sum + Number(o.price || 0), 0);
+    const tableRows = items.map(o => {
+      serial++;
+      const eventDate = dateText(type === 'delivered' ? (o.deliveredAt || o.createdAt) : (o.assignedAt || o.createdAt));
+      const customer = [o.customer_name || '—', o.customer_phone || '—', o.customer_phone_2 ? `هاتف إضافي: ${o.customer_phone_2}` : ''].filter(Boolean).join('<br>');
+      const address = [o.wilaya || '—', o.commune || '—'].join(' — ');
+      const specs = [o.color || '—', o.size || '—'].join(' / ');
+      const statusText = STATUS_LABELS[o.status] || o.status || 'جديد';
+      return `<tr>
+        <td class="r-num">${serial}</td>
+        <td class="r-product"><strong>${escapeHTML(o.product_name || 'منتج')}</strong><small>رقم: ${escapeHTML((o.id || '').slice(0, 10))}</small></td>
+        <td>${customer}</td>
+        <td>${escapeHTML(address)}</td>
+        <td>${escapeHTML(specs)}</td>
+        <td class="r-center">${escapeHTML(o.quantity || 1)}</td>
+        <td class="r-money"><strong>${money(o.price)}</strong><small>الوحدة ${money(o.unit_price)}<br>التوصيل ${money(o.delivery_price)}</small></td>
+        <td><span class="r-status" style="background:${statusColor[o.status] || '#475569'}">${escapeHTML(statusText)}</span>
+          <small>المسؤول: ${escapeHTML(o.assignedToName || workerName(o.assignedTo))}</small>
+          ${type === 'delivered' ? `<small>سلّمها: ${escapeHTML(o.deliveredByName || '—')}</small>` : ''}
+        </td>
+        <td class="r-date">${escapeHTML(eventDate)}<small>إنشاء: ${escapeHTML(dateText(o.createdAt))}</small></td>
+        <td class="r-note">${escapeHTML(o.note || '—')}</td>
+      </tr>`;
+    }).join('');
+
+    return `<section class="r-worker-block">
+      <div class="r-worker-head">
+        <div><span class="r-worker-kicker">تقرير العامل</span><h3>${escapeHTML(workerLabel)}</h3></div>
+        <div class="r-worker-metrics"><span>${items.length} طلب</span><b>${money(total)}</b></div>
+      </div>
+      <div class="r-table-wrap">
+        <table class="r-table">
+          <thead><tr>
+            <th>#</th><th>المنتج / الطلب</th><th>الزبون والاتصال</th><th>العنوان</th>
+            <th>اللون / المقاس</th><th>الكمية</th><th>المبالغ</th><th>الحالة والمسؤول</th>
+            <th>${type === 'delivered' ? 'تاريخ التسليم' : 'تاريخ الاستلام'}</th><th>ملاحظات</th>
+          </tr></thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+      </div>
+    </section>`;
+  }).join('');
+
+  const totalAmount = rows.reduce((sum, o) => sum + Number(o.price || 0), 0);
+  const html = `<div class="r-report" dir="rtl">
+    <header class="r-report-header">
+      <div class="r-brand">
+        <div class="r-brand-mark">أ</div>
+        <div><div class="r-brand-name">أناقة جزائرية</div><div class="r-brand-sub">ANAQA-DZ · إدارة الطلبات</div></div>
+      </div>
+      <div class="r-report-label">تقرير تشغيلي رسمي</div>
+      <h2>${title}</h2>
+      <p>وثيقة متابعة الطلبات والأداء التشغيلي</p>
+    </header>
+    <div class="r-summary">
+      <div><small>إجمالي الطلبات</small><strong>${rows.length}</strong></div>
+      <div><small>عدد العمال</small><strong>${grouped.size}</strong></div>
+      <div><small>القيمة الإجمالية</small><strong>${money(totalAmount)}</strong></div>
+      <div><small>تاريخ التصدير</small><strong>${new Date().toLocaleString('ar-DZ')}</strong></div>
+    </div>
+    ${rows.length ? groupsHTML : '<div class="r-empty">لا توجد طلبات مطابقة لمعايير التقرير.</div>'}
+    <footer class="r-report-footer">
+      <span>ANAQA-DZ — نظام إدارة ومتابعة الطلبات</span>
+      <span>تقرير آلي · يرجى المحافظة على سرية بيانات الزبائن</span>
+    </footer>
+  </div>`;
+  document.getElementById('reportOutput').innerHTML = html;
+};
+
+window.buildStats = function() {
+  const bounds = selectedBounds('stats');
+  const rows = allOrders.filter(o => inBounds(o.createdAt, bounds));
+  const statuses = [
+    ['new', 'جديدة'], ['reviewing', 'قيد المعالجة'],
+    ['confirmed', 'مؤكدة'], ['delivered', 'تم التسليم'], ['cancelled', 'ملغاة']
+  ];
+  const tiles = statuses.map(([key, label]) =>
+    `<div class="stat-tile"><div class="label">${label}</div><div class="value">${rows.filter(o => (o.status || 'new') === key).length}</div></div>`
+  ).join('');
+  const assigned = rows.filter(o => o.assignedTo).length;
+  const delivered = rows.filter(o => o.status === 'delivered' || o.deliveredAt).length;
+  const revenue = rows.reduce((s, o) => s + Number(o.price || 0), 0);
+
+  const byWorker = allWorkers.map(w => {
+    const id = w.uid || w.id;
+    return `<tr>
+      <td style="border:1px solid #ddd;padding:8px;text-align:right;">${escapeHTML(w.username)}</td>
+      <td style="border:1px solid #ddd;padding:8px;text-align:center;">${rows.filter(o => o.assignedTo === id).length}</td>
+      <td style="border:1px solid #ddd;padding:8px;text-align:center;">${rows.filter(o => o.deliveredBy === id || (o.assignedTo === id && (o.status === 'delivered' || o.deliveredAt))).length}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('statsOutput').innerHTML = `
+    <div id="statsPrintable" dir="rtl">
+      <h2 style="text-align:center;color:var(--navy-800);margin-bottom:6px;">إحصائيات الطلبات — أناقة جزائرية</h2>
+      <p style="text-align:center;color:var(--muted);font-size:13px;margin-bottom:16px;">تاريخ التصدير: ${new Date().toLocaleString('ar-DZ')}</p>
+      <div class="stats-grid mb-4">
+        ${tiles}
+        <div class="stat-tile"><div class="label">استلمها العمال</div><div class="value">${assigned}</div></div>
+        <div class="stat-tile"><div class="label">تم تسليمها</div><div class="value">${delivered}</div></div>
+        <div class="stat-tile"><div class="label">إجمالي المنشأة</div><div class="value">${rows.length}</div></div>
+        <div class="stat-tile"><div class="label">القيمة الإجمالية</div><div class="value" style="font-size:16px;">${money(revenue)}</div></div>
+      </div>
+      <h3 style="color:var(--navy-800);margin-bottom:10px;">أداء العمال</h3>
+      <div class="table-wrap">
+        <table class="table" style="min-width:400px;">
+          <thead><tr><th>العامل</th><th>طلبات استلمها</th><th>طلبات سلّمها</th></tr></thead>
+          <tbody>${byWorker || '<tr><td colspan="3">لا يوجد عمال</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+};
+
+window.printReport = function() {
+  document.body.classList.remove('print-stats');
+  document.body.classList.add('print-report');
+  window.print();
+};
+window.printStats = function() {
+  document.body.classList.remove('print-report');
+  document.body.classList.add('print-stats');
+  window.print();
+};
+window.addEventListener('afterprint', () => document.body.classList.remove('print-report', 'print-stats'));
+
+async function imageExport(elementId, filename) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  try {
+    if (!window.html2canvas) {
+      await new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+        sc.onload = resolve; sc.onerror = reject;
+        document.head.appendChild(sc);
+      });
+    }
+    const canvas = await window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
+    const a = document.createElement('a');
+    a.download = filename + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  } catch (e) {
+    alert('تعذر إنشاء الصورة. تحقق من اتصال الإنترنت ثم أعد المحاولة.');
+  }
+}
+window.exportReportImage = () => imageExport('reportOutput', 'anaqa-orders-report');
+window.exportStatsImage = () => imageExport('statsPrintable', 'anaqa-orders-statistics');
+
+// Init form fields
+resetProductForm();
+toggleReportDate();
+toggleStatsDate();
+</script>
+</body>
+</html>

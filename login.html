@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول — أناقة جزائرية | ANAQA-DZ</title>
+  <link rel="icon" href="assets/logo-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/design-system.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(201,162,39,0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(26,58,79,0.12) 0%, transparent 50%),
+        linear-gradient(160deg, #0d1820 0%, #142b3b 45%, #0a1218 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--white);
+      border-radius: var(--r-xl);
+      padding: 36px 28px 28px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      text-align: center;
+    }
+    .login-logo {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 12px;
+    }
+    .login-card h1 {
+      font-family: var(--font-display);
+      font-size: 22px;
+      color: var(--navy-800);
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+    .login-card .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .tabs {
+      display: flex;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--border);
+    }
+    .tab {
+      flex: 1;
+      padding: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      color: var(--navy-800);
+      border-bottom-color: var(--gold-500);
+    }
+    .error-box {
+      min-height: 22px;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .back-link:hover { color: var(--navy-700); }
+  </style>
+</head>
+<body>
+
+<div class="login-card">
+  <img src="assets/logo-icon.svg" alt="ANAQA-DZ" class="login-logo">
+  <h1>ANAQA-DZ</h1>
+  <p class="sub">أناقة جزائرية — بوابة الإدارة وفريق العمل</p>
+
+  <div class="tabs">
+    <button type="button" class="tab active" id="tabAdmin" onclick="switchTab('admin')">المدير</button>
+    <button type="button" class="tab" id="tabWorker" onclick="switchTab('worker')">العامل</button>
+  </div>
+
+  <form id="adminForm">
+    <div class="form-group">
+      <input type="email" id="adminEmail" class="form-control" placeholder="البريد الإلكتروني للمدير" required autocomplete="username">
+    </div>
+    <div class="form-group">
+      <input type="password" id="adminPass" class="form-control" placeholder="كلمة المرور" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn-primary btn-block" id="adminBtn">دخول كمدير</button>
+  </form>
+
+  <form id="workerForm" class="hidden">
+    <div class="form-group">
+      <input type="text" id="workerUser" class="form-control" placeholder="اسم المستخدم" required autocomplete="username">
+    </div>
+    <div class="form-group">
+      <input type="password" id="workerPass" class="form-control" placeholder="كلمة المرور" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn btn-gold btn-block" id="workerBtn">دخول كعامل</button>
+  </form>
+
+  <p class="error-box" id="errorMsg"></p>
+  <a href="index.html" class="back-link">← العودة إلى المتجر</a>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { firebaseConfig } from "./js/firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+async function getUserProfile(uid) {
+  const directDoc = await getDoc(doc(db, 'users', uid));
+  if (directDoc.exists()) return directDoc.data();
+  const legacyQuery = query(collection(db, 'users'), where('uid', '==', uid));
+  const legacySnapshot = await getDocs(legacyQuery);
+  return legacySnapshot.empty ? null : legacySnapshot.docs[0].data();
+}
+
+window.switchTab = function(type) {
+  document.getElementById('tabAdmin').classList.toggle('active', type === 'admin');
+  document.getElementById('tabWorker').classList.toggle('active', type === 'worker');
+  document.getElementById('adminForm').classList.toggle('hidden', type !== 'admin');
+  document.getElementById('workerForm').classList.toggle('hidden', type !== 'worker');
+  document.getElementById('errorMsg').textContent = '';
+};
+
+document.getElementById('adminForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('adminBtn');
+  const errEl = document.getElementById('errorMsg');
+  btn.disabled = true;
+  btn.textContent = 'جاري التحقق...';
+  errEl.textContent = '';
+
+  try {
+    const email = document.getElementById('adminEmail').value.trim();
+    const pass = document.getElementById('adminPass').value;
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    const userDoc = await getDoc(doc(db, 'users', cred.user.uid));
+    if (!userDoc.exists() || userDoc.data().role !== 'admin') {
+      await signOut(auth);
+      throw new Error('عذراً، هذا الحساب لا يملك صلاحيات المدير.');
+    }
+    window.location.href = 'admin.html';
+  } catch (err) {
+    errEl.textContent = translateError(err.code) || err.message;
+    btn.disabled = false;
+    btn.textContent = 'دخول كمدير';
+  }
+});
+
+document.getElementById('workerForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('workerBtn');
+  const errEl = document.getElementById('errorMsg');
+  btn.disabled = true;
+  btn.textContent = 'جاري التحقق...';
+  errEl.textContent = '';
+
+  const username = document.getElementById('workerUser').value.trim().toLowerCase().replace(/\s+/g, '');
+  const password = document.getElementById('workerPass').value;
+  const internalEmail = `${username}@anaqa-dz.internal`;
+
+  try {
+    const cred = await signInWithEmailAndPassword(auth, internalEmail, password);
+    const workerProfile = await getUserProfile(cred.user.uid);
+    if (!workerProfile || workerProfile.role !== 'worker') {
+      await signOut(auth);
+      throw new Error('عذراً، هذا الحساب ليس حساب عامل.');
+    }
+    window.location.href = 'worker.html';
+  } catch (err) {
+    if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(err.code)) {
+      errEl.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+    } else if (err.code === 'permission-denied') {
+      errEl.textContent = 'خطأ في صلاحيات قاعدة البيانات (Firestore Rules).';
+    } else {
+      errEl.textContent = err.message || 'تعذر تسجيل الدخول، حاول مرة أخرى.';
+    }
+    btn.disabled = false;
+    btn.textContent = 'دخول كعامل';
+  }
+});
+
+function translateError(code) {
+  const map = {
+    'auth/invalid-email': 'البريد الإلكتروني غير صالح',
+    'auth/user-not-found': 'لا يوجد حساب بهذا البريد',
+    'auth/wrong-password': 'كلمة المرور خاطئة',
+    'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة',
+    'auth/too-many-requests': 'محاولات كثيرة، حاول لاحقاً'
+  };
+  return map[code] || null;
+}
+</script>
+</body>
+</html>

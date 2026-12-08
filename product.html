@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المنتج — أناقة جزائرية | ANAQA-DZ</title>
+  <link rel="icon" href="assets/logo-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/design-system.css">
+  <style>
+    .product-page { max-width: 560px; margin: 0 auto; padding: 0 0 48px; }
+    .gallery { padding: 16px 16px 0; }
+    .main-img-wrap {
+      width: 100%; aspect-ratio: 1; max-height: 440px;
+      border-radius: var(--r-lg); overflow: hidden;
+      background: var(--ivory-2); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .main-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 2px; }
+    .thumb {
+      width: 64px; height: 64px; border-radius: 10px; object-fit: cover;
+      cursor: pointer; border: 2px solid transparent; opacity: 0.65;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .thumb.active, .thumb:hover { border-color: var(--navy-700); opacity: 1; }
+    .content { padding: 18px 18px 0; }
+    .content h1 { font-size: 22px; margin-bottom: 10px; color: var(--ink); line-height: 1.4; }
+    .price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .price-current { font-size: 26px; font-weight: 800; color: var(--danger); }
+    .price-old { font-size: 15px; text-decoration: line-through; color: var(--muted); }
+    .desc {
+      color: #566573; margin-bottom: 20px; line-height: 1.75; font-size: 14.5px;
+      background: var(--surface-2); padding: 12px 14px; border-radius: var(--r-md);
+      border-right: 3px solid var(--gold-500); white-space: pre-line;
+    }
+    .section-label {
+      font-size: 14px; font-weight: 700; margin-bottom: 10px; color: var(--navy-800);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .selected-hint { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .options { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .size-opt {
+      padding: 9px 16px; border: 1.5px solid var(--border); border-radius: var(--r-md);
+      cursor: pointer; font-size: 14px; background: #fff; font-weight: 600; transition: all 0.2s;
+    }
+    .size-opt.selected {
+      border-color: var(--navy-700); background: #eef4f8; color: var(--navy-800);
+      box-shadow: 0 2px 8px rgba(20,43,59,0.12);
+    }
+    .color-options { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+    .color-swatch {
+      width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+      border: 2px solid #dcdde1; transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .color-swatch:hover { transform: scale(1.08); }
+    .color-swatch.selected {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--navy-700);
+    }
+    .color-swatch.selected::after {
+      content: "✓"; color: #fff; font-weight: bold; font-size: 15px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.75);
+    }
+    .order-box {
+      background: #faf8fc; border: 1.5px solid #e8e0f0; border-radius: var(--r-xl);
+      padding: 18px; margin-top: 8px;
+    }
+    .order-box-title {
+      font-size: 16px; font-weight: 800; color: var(--navy-800);
+      text-align: center; padding-bottom: 12px; border-bottom: 1px dashed #d7bde2;
+      margin-bottom: 14px;
+    }
+    .qty-control {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff; border: 1.5px solid var(--border); border-radius: var(--r-md);
+      padding: 6px 12px; margin-bottom: 14px;
+    }
+    .qty-btns { display: flex; align-items: center; gap: 14px; }
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 8px; border: none;
+      background: #eef4f8; color: var(--navy-800); font-size: 18px; font-weight: bold;
+    }
+    .qty-val { font-size: 16px; font-weight: 800; min-width: 24px; text-align: center; }
+    .summary-card {
+      background: #fff; border-radius: var(--r-md); padding: 14px 16px; margin: 14px 0;
+      border: 1px solid #e8e0f0;
+    }
+    .summary-line {
+      display: flex; justify-content: space-between; font-size: 14px; color: #555; margin-bottom: 8px;
+    }
+    .summary-total {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1.5px dashed #e0e0e0; padding-top: 10px; margin-top: 6px;
+      font-size: 16px; font-weight: 800; color: var(--navy-800);
+    }
+    .summary-total span:last-child { color: var(--danger); font-size: 20px; }
+    .guarantees {
+      display: flex; justify-content: space-around; text-align: center; margin-top: 16px;
+      padding-top: 12px; border-top: 1px solid #eee; font-size: 12px; color: #666;
+    }
+    .guarantees div span { display: block; font-size: 18px; margin-bottom: 3px; }
+    .success-msg { text-align: center; padding: 48px 24px; }
+    .success-msg h2 { font-size: 24px; color: var(--success); margin-bottom: 10px; }
+    .trust-banner {
+      background: #fef9e7; color: #92700c; text-align: center; padding: 8px;
+      font-size: 13px; font-weight: 700; border-bottom: 1px solid #fcf3cf;
+    }
+  </style>
+</head>
+<body>
+
+<header class="public-nav">
+  <div class="container public-nav-inner">
+    <a href="index.html" class="brand">
+      <img src="assets/logo-icon.svg" alt="ANAQA-DZ">
+      <div class="brand-text">
+        <span class="en">ANAQA-DZ</span>
+        <span class="ar">أناقة جزائرية</span>
+      </div>
+    </a>
+    <a href="index.html" class="btn btn-sm btn-outline" style="color:#fff;border-color:rgba(255,255,255,0.3);">← المتجر</a>
+  </div>
+</header>
+
+<div id="app">
+  <div class="empty-state" style="padding:60px 20px;">
+    <div class="loading-spinner"></div>
+    <p class="mt-3">جاري تحميل تفاصيل المنتج...</p>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import {
+  firebaseConfig, escapeHTML, safeImageUrl, money, parseColor, WILAYAS
+} from "./js/firebase-config.js";
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const productId = new URLSearchParams(window.location.search).get('id');
+
+let currentProduct = null;
+let selectedSize = "";
+let selectedColor = "";
+let quantity = 1;
+let communesData = [];
+
+async function loadCommunesDataset() {
+  try {
+    const res = await fetch('https://raw.githubusercontent.com/othmanus/algeria-cities/master/json/algeria_cities.json');
+    if (res.ok) communesData = await res.json();
+  } catch (e) {
+    console.warn('تعذر تحميل قائمة البلديات:', e);
+  }
+}
+
+window.updateCommunes = function() {
+  const wilayaSelect = document.getElementById('cWilaya');
+  const communeWrapper = document.getElementById('communeWrapper');
+  const selectedOption = wilayaSelect.options[wilayaSelect.selectedIndex];
+  const wilayaCode = selectedOption ? selectedOption.dataset.code : '';
+
+  if (!wilayaCode) {
+    communeWrapper.innerHTML = `<select id="cCommune" class="form-control" required><option value="">اختر الولاية أولاً...</option></select>`;
+    return;
+  }
+
+  const filtered = communesData.filter(c => String(c.wilaya_code).padStart(2, '0') === wilayaCode);
+
+  if (filtered.length > 0) {
+    const uniqueNames = [...new Set(filtered.map(c => c.commune_name))].sort((a, b) => a.localeCompare(b, 'ar'));
+    communeWrapper.innerHTML = `
+      <select id="cCommune" class="form-control" required>
+        <option value="">-- اختر البلدية (${uniqueNames.length}) --</option>
+        ${uniqueNames.map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('')}
+      </select>`;
+  } else {
+    communeWrapper.innerHTML = `<input type="text" id="cCommune" class="form-control" placeholder="اكتب اسم البلدية" required>`;
+  }
+};
+
+window.changeQty = function(delta) {
+  quantity = Math.max(1, Math.min(20, quantity + delta));
+  document.getElementById('qtyVal').textContent = quantity;
+  document.getElementById('sumQtyText').textContent = quantity;
+  updatePriceSummary();
+};
+
+function updatePriceSummary() {
+  if (!currentProduct) return;
+  const unitPrice = Number(currentProduct.price) || 0;
+  const deliveryFee = Number(currentProduct.delivery_price) || 0;
+  const subtotal = unitPrice * quantity;
+  const total = subtotal + deliveryFee;
+  document.getElementById('sumSubtotal').textContent = money(subtotal);
+  document.getElementById('sumDelivery').textContent = deliveryFee > 0 ? money(deliveryFee) : 'مجاني 🎁';
+  document.getElementById('sumTotal').textContent = money(total);
+}
+
+window.selectGalleryImage = function(el, url) {
+  document.getElementById('mainProductImg').src = url;
+  document.querySelectorAll('.thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+};
+
+async function loadProduct() {
+  const appDiv = document.getElementById('app');
+  if (!productId) {
+    appDiv.innerHTML = `<div class="success-msg"><h2 style="color:var(--danger)">عذراً</h2><p>رابط المنتج غير صالح.</p><a href="index.html" class="btn btn-primary mt-4">العودة للمتجر</a></div>`;
+    return;
+  }
+
+  await loadCommunesDataset();
+
+  try {
+    const docSnap = await getDoc(doc(db, 'products', productId));
+    if (!docSnap.exists()) {
+      appDiv.innerHTML = `<div class="success-msg"><h2 style="color:var(--danger)">عذراً</h2><p>هذا المنتج غير موجود أو تم حذفه.</p><a href="index.html" class="btn btn-primary mt-4">العودة للمتجر</a></div>`;
+      return;
+    }
+
+    currentProduct = docSnap.data();
+    if (currentProduct.active === false) {
+      appDiv.innerHTML = `<div class="success-msg"><h2 style="color:var(--danger)">غير متوفر</h2><p>هذا المنتج غير منشور حالياً.</p><a href="index.html" class="btn btn-primary mt-4">العودة للمتجر</a></div>`;
+      return;
+    }
+
+    document.title = `${currentProduct.name || 'منتج'} — أناقة جزائرية`;
+
+    let rawImages = [];
+    if (Array.isArray(currentProduct.images) && currentProduct.images.length > 0) rawImages = currentProduct.images;
+    else if (currentProduct.image_url) rawImages = [currentProduct.image_url];
+    const validImages = rawImages.map(safeImageUrl).filter(Boolean);
+
+    const productSizes = Array.isArray(currentProduct.sizes) && currentProduct.sizes.length ? currentProduct.sizes : [];
+    const productColors = Array.isArray(currentProduct.colors) && currentProduct.colors.length
+      ? currentProduct.colors.map(parseColor) : [];
+
+    if (productSizes.length === 0) selectedSize = 'موحد';
+    if (productColors.length === 0) selectedColor = 'افتراضي';
+
+    const oldPrice = Number(currentProduct.old_price) || 0;
+    const currentPrice = Number(currentProduct.price) || 0;
+    const discountPct = oldPrice > currentPrice ? Math.round(((oldPrice - currentPrice) / oldPrice) * 100) : 0;
+
+    appDiv.innerHTML = `
+      <div class="product-page">
+        <div class="trust-banner">🚚 توصيل سريع لـ 58 ولاية • 💵 الدفع عند الاستلام</div>
+
+        ${validImages.length > 0 ? `
+          <div class="gallery">
+            <div class="main-img-wrap">
+              <img id="mainProductImg" src="${escapeHTML(validImages[0])}" alt="${escapeHTML(currentProduct.name)}">
+            </div>
+            ${validImages.length > 1 ? `
+              <div class="thumbs">
+                ${validImages.map((img, idx) => `
+                  <img src="${escapeHTML(img)}" class="thumb ${idx === 0 ? 'active' : ''}"
+                       onclick="selectGalleryImage(this, '${escapeHTML(img)}')" alt="">
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <div class="content">
+          <h1>${escapeHTML(currentProduct.name)}</h1>
+          <div class="price-row">
+            <span class="price-current">${money(currentPrice)}</span>
+            ${oldPrice > currentPrice ? `<span class="price-old">${money(oldPrice)}</span>` : ''}
+            ${discountPct > 0 ? `<span class="badge badge-gold">تخفيض ${discountPct}%</span>` : ''}
+          </div>
+          ${currentProduct.description ? `<div class="desc">${escapeHTML(currentProduct.description)}</div>` : ''}
+
+          ${productSizes.length > 0 ? `
+            <div class="section-label">
+              <span>اختر المقاس:</span>
+              <span class="selected-hint" id="sizeHint">يرجى التحديد</span>
+            </div>
+            <div class="options" id="sizeOpts">
+              ${productSizes.map(s => `<div class="size-opt" data-val="${escapeHTML(s)}">${escapeHTML(s)}</div>`).join('')}
+            </div>
+          ` : ''}
+
+          ${productColors.length > 0 ? `
+            <div class="section-label">
+              <span>اختر اللون:</span>
+              <span class="selected-hint" id="colorHint">اضغط على دائرة اللون</span>
+            </div>
+            <div class="color-options" id="colorOpts">
+              ${productColors.map(c => `
+                <div class="color-swatch" title="${escapeHTML(c.name)}" data-val="${escapeHTML(c.name)}"
+                     style="background-color:${escapeHTML(c.hex)};"></div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="order-box">
+            <div class="order-box-title">📝 استمارة الطلب السريع</div>
+
+            <div class="form-group">
+              <label>الاسم واللقب *</label>
+              <input type="text" id="cName" class="form-control" placeholder="مثال: محمد بن علي" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>رقم الهاتف *</label>
+                <input type="tel" id="cPhone" class="form-control" placeholder="05 / 06 / 07 ..." maxlength="10" required>
+              </div>
+              <div class="form-group">
+                <label>رقم هاتف آخر (اختياري)</label>
+                <input type="tel" id="cPhone2" class="form-control" placeholder="رقم احتياطي" maxlength="10">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>الولاية *</label>
+                <select id="cWilaya" class="form-control" onchange="updateCommunes()" required>
+                  <option value="">-- اختر الولاية --</option>
+                  ${WILAYAS.map(w => `<option value="${escapeHTML(w.name)}" data-code="${w.code}">${escapeHTML(w.name)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label>البلدية *</label>
+                <div id="communeWrapper">
+                  <select id="cCommune" class="form-control" required><option value="">اختر الولاية أولاً...</option></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>ملاحظة إضافية (اختياري)</label>
+              <textarea id="cNote" class="form-control" placeholder="مثال: التوصيل للمنزل، وقت الاتصال المناسب..."></textarea>
+            </div>
+
+            <div class="qty-control">
+              <span style="font-weight:700;font-size:14px;">الكمية المطلوبة:</span>
+              <div class="qty-btns">
+                <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+                <span class="qty-val" id="qtyVal">1</span>
+                <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+              </div>
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-line">
+                <span>سعر المنتج (× <span id="sumQtyText">1</span>):</span>
+                <span id="sumSubtotal">0 د.ج</span>
+              </div>
+              <div class="summary-line">
+                <span>تكلفة التوصيل:</span>
+                <span id="sumDelivery">0 د.ج</span>
+              </div>
+              <div class="summary-total">
+                <span>المبلغ الإجمالي:</span>
+                <span id="sumTotal">0 د.ج</span>
+              </div>
+            </div>
+
+            <button class="btn btn-success btn-block" id="submitBtn" onclick="submitOrder()" style="padding:16px;font-size:16px;">
+              🛒 تأكيد الطلب الآن
+            </button>
+
+            <div class="guarantees">
+              <div><span>🛡️</span>ضمان الجودة</div>
+              <div><span>📦</span>معاينة قبل الدفع</div>
+              <div><span>⚡</span>تأكيد هاتفي سريع</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    updatePriceSummary();
+
+    document.querySelectorAll('#sizeOpts .size-opt').forEach(opt => {
+      opt.onclick = () => {
+        document.querySelectorAll('#sizeOpts .size-opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedSize = opt.dataset.val;
+        document.getElementById('sizeHint').textContent = `المختار: ${selectedSize}`;
+      };
+    });
+
+    document.querySelectorAll('#colorOpts .color-swatch').forEach(swatch => {
+      swatch.onclick = () => {
+        document.querySelectorAll('#colorOpts .color-swatch').forEach(s => s.classList.remove('selected'));
+        swatch.classList.add('selected');
+        selectedColor = swatch.dataset.val;
+        document.getElementById('colorHint').textContent = `اللون المختار: ${selectedColor}`;
+      };
+    });
+
+  } catch (error) {
+    console.error(error);
+    appDiv.innerHTML = `<p style="color:var(--danger);text-align:center;padding:40px;">حدث خطأ في الاتصال، يرجى تحديث الصفحة.</p>`;
+  }
+}
+
+window.submitOrder = async function() {
+  const name = document.getElementById('cName').value.trim();
+  const phone = document.getElementById('cPhone').value.trim();
+  const phone2 = document.getElementById('cPhone2').value.trim();
+  const wilaya = document.getElementById('cWilaya').value;
+  const communeEl = document.getElementById('cCommune');
+  const commune = communeEl ? communeEl.value.trim() : '';
+  const note = document.getElementById('cNote').value.trim();
+  const btn = document.getElementById('submitBtn');
+
+  if (!selectedSize) { alert('يرجى اختيار المقاس أولاً.'); return; }
+  if (!selectedColor) { alert('يرجى اختيار اللون أولاً.'); return; }
+  if (!name || !phone || !wilaya || !commune) {
+    alert('يرجى ملء جميع الحقول الإجبارية (الاسم، الهاتف، الولاية، والبلدية).');
+    return;
+  }
+  if (!/^0[567]\d{8}$/.test(phone)) {
+    alert('يرجى إدخال رقم هاتف جزائري صحيح مكوّن من 10 أرقام (يبدأ بـ 05 أو 06 أو 07).');
+    return;
+  }
+  if (phone2 && !/^0[567]\d{8}$/.test(phone2)) {
+    alert('رقم الهاتف الإضافي غير صحيح.');
+    return;
+  }
+
+  const unitPrice = Number(currentProduct.price) || 0;
+  const deliveryFee = Number(currentProduct.delivery_price) || 0;
+  const totalPrice = (unitPrice * quantity) + deliveryFee;
+
+  btn.disabled = true;
+  btn.textContent = '⏳ جاري تسجيل طلبك...';
+
+  try {
+    await addDoc(collection(db, 'orders'), {
+      product_id: productId,
+      product_name: currentProduct.name,
+      unit_price: unitPrice,
+      quantity: quantity,
+      delivery_price: deliveryFee,
+      price: totalPrice,
+      size: selectedSize,
+      color: selectedColor,
+      customer_name: name,
+      customer_phone: phone,
+      customer_phone_2: phone2 || '',
+      wilaya: wilaya,
+      commune: commune,
+      note: note || '',
+      status: 'new',
+      confirmedBy: null,
+      confirmedByName: null,
+      createdAt: serverTimestamp()
+    });
+
+    document.getElementById('app').innerHTML = `
+      <div class="success-msg">
+        <div style="font-size:60px;margin-bottom:15px;">🎉</div>
+        <h2>تم استلام طلبك بنجاح!</h2>
+        <p style="color:#555;margin-top:12px;line-height:1.7;">
+          شكراً لثقتك بنا <b>${escapeHTML(name)}</b>.<br>
+          سيتصل بك فريقنا قريباً على الرقم <b>${escapeHTML(phone)}</b> لتأكيد طلبك.<br>
+          المبلغ الإجمالي عند الاستلام: <b style="color:var(--danger)">${money(totalPrice)}</b>
+        </p>
+        <a href="index.html" class="btn btn-primary mt-4">العودة للمتجر</a>
+      </div>`;
+  } catch (error) {
+    console.error(error);
+    alert('حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.');
+    btn.disabled = false;
+    btn.textContent = '🛒 تأكيد الطلب الآن';
+  }
+};
+
+loadProduct();
+</script>
+</body>
+</html>
